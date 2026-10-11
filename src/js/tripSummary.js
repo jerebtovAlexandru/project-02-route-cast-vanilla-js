@@ -1,13 +1,19 @@
- export function summaryRoute(idE, start, end) {
-  const startOfRoute =start;
+// ПЕРВАЯ ЧАСТЬ
+
+export function summaryRoute(idE, start, end) {
+  const startOfRoute = start;
   const endOfRoute = end;
   const elementContainer = idE;
 
-  if (startOfRoute === null || endOfRoute === null || elementContainer ===null){
- return (console.log("ошибка в tripSummery"))
+  if (
+    startOfRoute === null ||
+    endOfRoute === null ||
+    elementContainer === null
+  ) {
+    return console.log("ошибка в tripSummery");
   }
-   
-  const line =`
+
+  const line = `
       <li class="section-trip-summary__route-list-item">
         <span class="section-trip-summary__route-list-marker"></span>
         <span class="section-trip-summary__route-list-city">${startOfRoute}</span>
@@ -20,7 +26,115 @@
         <span class="section-trip-summary__route-list-line"></span>
         <span class="section-trip-summary__route-list-meta">ФИНИШ</span>
       </li>
-    `
+    `;
 
-    elementContainer.innerHTML= line;
+  elementContainer.innerHTML = line;
+}
+
+//ВТОРАЯ ЧАСТЬ
+export async function weatherСomparison(
+  weatherDataBegin,
+  weatherDataEnd,
+  idE,
+  startN,
+  endN,
+  tempDifference,
+) {
+  const startOfRoute = startN;
+  const endOfRoute = endN;
+  const elementContainer = idE;
+
+  //const {
+  //  main: { temp, feels_like: feelsLike, humidity },
+  //  wind: { speed: windSpeed },
+  //  weather: [{ description, icon }],
+  //} = weatherData;
+
+  const line = `
+                    <li>
+                      <div class="section-trip-summary__div-route-point">
+                        <p class="section-trip-summary__route-point-text">Старт</p>
+                        <p class="section-trip-summary__route-point-text">${startOfRoute}</p>
+                        <p class="section-trip-summary__route-point-text">${weatherDataBegin.weather[0].description}</p>
+                      </div>
+                      <div class="section-trip-summary__route-point-image">
+                        <img class="section-trip-summary__route-point-image" alt="иконка соответствующая погоде" width='50'  src="https://openweathermap.org/img/wn/${weatherDataBegin.weather[0].icon}@2x.png"/>
+                        <p class="section-trip-summary__route-point-temp">${weatherDataBegin.main.temp}°</p>
+                      </div>
+                    </li>
+                    <li>
+                      <div class="section-trip-summary__div-route-point">
+                        <p class="section-trip-summary__route-point-text">Финиш</p>
+                        <p class="section-trip-summary__route-point-text">${endOfRoute}</p>
+                        <p class="section-trip-summary__route-point-text">${weatherDataEnd.weather[0].description}</p>
+                      </div>
+                      <div class="section-trip-summary__route-point-image">
+                        <img class="section-trip-summary__route-point-image" alt="иконка соответствующая погоде" width='50' src="https://openweathermap.org/img/wn/${weatherDataEnd.weather[0].icon}@2x.png"/>
+                        <p class="section-trip-summary__route-point-temp">${weatherDataEnd.main.temp}°</p>
+                      </div>
+                    </li>
+                  `;
+  elementContainer.innerHTML = line;
+
+  return (weatherDataEnd.main.temp - weatherDataBegin.main.temp).toFixed(0);
+}
+
+export function getSmartDressingList(weatherDataBegin, weatherDataEnd, idE) {
+  const elementContainer = idE;
+
+  const temp = weatherDataEnd.main.temp;
+  const wind = weatherDataEnd.wind.speed;
+  const humidity = weatherDataEnd.main.humidity;
+  const tempDiff = (
+    weatherDataBegin.main.temp - weatherDataEnd.main.temp
+  ).toFixed(0);
+
+  let text = "";
+  let result = "";
+
+  if (tempDiff >= 5) {
+    text += `На финише заметно холоднее, чем на старте — разница ${tempDiff}°, тёплые вещи лучше взять заранее. `;
+  } else if (temp < 0) {
+    text += `В точке прибытия ${temp}°, ожидается мороз — без зимней куртки, шапки и перчаток не обойтись. `;
+  } else if (temp < 10) {
+    text += `На финише всего +${temp}°, поэтому стоит одеться тепло и взять куртку. `;
+  } else if (temp < 18) {
+    text += `В точке прибытия около +${temp}° — комфортно, но лёгкая куртка или свитер не помешают. `;
+  } else {
+    text += `На финише тепло, около +${temp}° — можно обойтись лёгкой одеждой. `;
+  }
+
+  if (wind >= 15) {
+    text += `Ветер сильный — ${wind} м/с, стоит выбрать плотную куртку и не забыть про шарф. `;
+  } else if (wind >= 8) {
+    text += `Ветер умеренный, около ${wind} м/с — одежда не должна продуваться. `;
+  } else {
+    text += `Ветер слабый, всего ${wind} м/с — дискомфорта не будет. `;
+  }
+
+  if (humidity >= 85) {
+    text += `Влажность высокая — ${humidity}%, возможны осадки, не забудьте зонт или дождевик. `;
+  } else if (humidity >= 70) {
+    text += `Влажность повышенная — ${humidity}%, воздух ощущается сырым. `;
+  } else if (humidity <= 40) {
+    text += `Воздух сухой — влажность всего ${humidity}%, стоит взять воду. `;
+  } else {
+    text += `Влажность в норме — ${humidity}%, дискомфорта не будет. `;
+  }
+
+  if (temp < 10 && wind >= 10 && humidity >= 80) {
+    result = `Одевайтесь по-зимнему — тепло, непромокаемо и с защитой от ветра.`;
+  } else if (temp < 15 && (wind >= 10 || humidity >= 80)) {
+    result = `Лучше одеться теплее и взять с собой что-то от дождя.`;
+  } else {
+    result = `Погода располагает к поездке, особых мер предосторожности не требуется.`;
+  }
+
+  elementContainer.innerHTML = `
+    <span class="section-trip-summary__dressing-main">${text}</span>
+    <span class="section-trip-summary__dressing-result">${result}</span>
+  `;
+  elementContainer
+    .closest(".section-trip-summary__dressing-card")
+    ?.classList.remove("section-trip-summary__dressing-card--hidden");
 }

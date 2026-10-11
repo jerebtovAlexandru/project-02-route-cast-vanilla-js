@@ -309,8 +309,7 @@
                 <ul
                   id="forecastWeatherDaysContainer"
                   class="section-weather__prediction-list"
-                >
-                </ul>
+                ></ul>
               </div>
             </div>
           </div>
@@ -319,63 +318,76 @@
 
       <section class="section-trip-summary" id="trip-summery">
         <div class="container section-trip-summary__container">
-          <p class="section-trip-summary__text ">— Сводка поездки</p>
+          <p class="section-trip-summary__text">— Сводка поездки</p>
           <h2 class="section-trip-summary__title">Готовься к поездке</h2>
           <ul class="section-trip-summary__list">
-            <li class=" section-trip-summary__list-item">
-              <div class=" section-trip-summary__div section-trip-summary__div-route">
-                <h3 class=" section-trip-summary__div-title">Маршрут</h3>
-                <ul class="section-trip-summary__route-list" id="tripSummaryRouteList"></ul>
+            <li class="section-trip-summary__list-item">
+              <div
+                class="section-trip-summary__div section-trip-summary__div-route"
+              >
+                <h3 class="section-trip-summary__div-title">Маршрут</h3>
+                <ul
+                  class="section-trip-summary__route-list"
+                  id="tripSummaryRouteList"
+                ></ul>
                 <ul class="section-trip-summary__list-distance-duration">
                   <li class="section-trip-summary__distance-duration-item">
                     Дистанция
-                    <p class="section-trip-summary__distance-duration-text" ><span class="section-trip-summary__distance-duration-span" id="distanceRoute">0 Km</span></p>
+                    <p class="section-trip-summary__distance-duration-text">
+                      <span
+                        class="section-trip-summary__distance-duration-span"
+                        id="distanceRoute"
+                        >0 Km</span
+                      >
+                    </p>
                   </li>
                   <li class="section-trip-summary__distance-duration-item">
                     Время
-                    <p class="section-trip-summary__distance-duration-text" ><span class="section-trip-summary__distance-duration-span" id="distanсeTimeRoute">0 h</span></p>
+                    <p class="section-trip-summary__distance-duration-text">
+                      <span
+                        class="section-trip-summary__distance-duration-span"
+                        id="distanсeTimeRoute"
+                        >0 h</span
+                      >
+                    </p>
                   </li>
                 </ul>
               </div>
             </li>
-            <li class=" section-trip-summary__list-item">
-              <div  class=" section-trip-summary__div section-trip-summary__div-weather">
-                <h3  class=" section-trip-summary__div-title">Погода — Сравнение</h3>
+            <li class="section-trip-summary__list-item">
+              <div
+                class="section-trip-summary__div section-trip-summary__div-weather"
+              >
+                <h3 class="section-trip-summary__div-title">
+                  Погода — Сравнение
+                </h3>
                 <div>
-                  <ul>
-                    <li>
-                      <div class="section-trip-summary__div-route-point">
-                        <p class="section-trip-summary__route-point-text">Старт</p>
-                        <p class="section-trip-summary__route-point-text">Москва</p>
-                        <p class="section-trip-summary__route-point-text">Переменная облачность</p>
-                      </div>
-                      <div class="section-trip-summary__route-point-image">
-                        <img class="section-trip-summary__route-point-image" alt="иконка соответствующая погоде" />
-                        <p class="section-trip-summary__route-point-temp">+12°</p>
-                      </div>
-                    </li>
-                    <li class=" section-trip-summary__list-item">
-                      <div class="section-trip-summary__div-route-point">
-                        <p class="section-trip-summary__route-point-text">Финиш</p>
-                        <p class="section-trip-summary__route-point-text">Санкт-Петербург</p>
-                        <p class="section-trip-summary__route-point-text">Дождь, ветер 14 м/с</p>
-                      </div>
-                      <div class="section-trip-summary__route-point-image">
-                        <img alt="иконка соответствующая погоде" class="section-trip-summary__image"/>
-                        <p class="section-trip-summary__route-point-temp">+8°</p>
-                      </div>
-                    </li>
-                  </ul>
+                  <ul id="tripSummaryWeatherList"></ul>
                   <div class="section-trip-summary__difference-div">
-                    <p class="section-trip-summary__difference-text">Разница температур<span class="section-trip-summary__difference-span">−4°</span></p>
+                    <p class="section-trip-summary__difference-text">
+                      Разница температур<span
+                        class="section-trip-summary__difference-span"
+                        id="differenceSpan"
+                        >0°</span
+                      >
+                    </p>
                   </div>
                 </div>
               </div>
             </li>
-            <li class=" section-trip-summary__list-item">
-              <div  class=" section-trip-summary__div section-trip-summary__div-dressing">
-                <h3 class=" section-trip-summary__div-title">Smart Dressing</h3>
-                <ul section-trip-summary__dressing-list></ul>
+            <li class="section-trip-summary__list-item">
+              <div
+                class="section-trip-summary__div section-trip-summary__div-dressing"
+              >
+                <h3 class="section-trip-summary__div-title">Smart Dressing</h3>
+                <div
+                  class="section-trip-summary__dressing-card section-trip-summary__dressing-card--hidden"
+                >
+                  <p
+                    id="dressingList"
+                    class="section-trip-summary__dressing-text"
+                  ></p>
+                </div>
               </div>
             </li>
           </ul>

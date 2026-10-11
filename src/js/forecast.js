@@ -24,8 +24,8 @@ export async function fetchForecast(fetchCoordinatesCallback, city) {
 }
 
 export function getOptions(data) {
-  if(data ===null ||data === undefined){
-    return
+  if (data === null || data === undefined) {
+    return;
   }
   const forecastDay = data.forecast.forecastday;
   const result = [];
@@ -56,26 +56,27 @@ export function getOptions(data) {
 //      icon: forecastDay.day.condition.icon, // "//cdn.weatherapi.com/..."
 //    };
 
-export function renderCard(data, parent ,city) {
-  parent.innerHTML = ""; 
-  if(city =""){
-      parent.innerHTML = ""; 
+export function renderCard(data, parent, city) {
+  parent.innerHTML = "";
+  if ((city = "")) {
+    parent.innerHTML = "";
   }
 
   if (!data || data.length === 0) return;
-  
-  let markup =data.map((day) => {
-    const {
-      dateName,
-      tempMax,
-      tempMin,
-      tempAvg,
-      windMaxKmh,
-      humidity,
-      status,
-      icon,
+
+  let markup = data
+    .map((day) => {
+      const {
+        dateName,
+        tempMax,
+        tempMin,
+        tempAvg,
+        windMaxKmh,
+        humidity,
+        status,
+        icon,
       } = day;
-      
+
       return `<li class="section-weather__prediction-item">
                   <img
                   class="section-weather__prediction-img"
@@ -89,10 +90,10 @@ export function renderCard(data, parent ,city) {
                   <p class="section-weather__prediction-text-style">MIN:${tempMin}°C  MAX:${tempMax}°C</p>
                   <p class="section-weather__prediction-text-style">${windMaxKmh} km/h</p>
               </li>`;
-  }).join("");
-    
-     parent.innerHTML += markup;
+    })
+    .join("");
 
+  parent.innerHTML += markup;
 
   //  `<li class="section-weather__prediction-item">
   //                    <img
@@ -110,4 +111,3 @@ export function renderCard(data, parent ,city) {
 
   // parent.innerHTML += markup;
 }
-

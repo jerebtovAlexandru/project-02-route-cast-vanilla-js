@@ -8,18 +8,18 @@
     margin-left: auto;
     width: 100%;
     z-index: 7272;
-    
+
     // Позиционирование
     position: fixed;
-    top: 0;          
+    top: 0;
     left: 0;
     right: 0;
 
     padding-top: 20px;
     padding-bottom: 17px;
-    
+
     // Эффекты и рамки (исправлена опечатка в переменной background)
-    backdrop-filter: blur(5px); 
+    backdrop-filter: blur(5px);
     border: 2px solid $secondary-background-color;
   }
 
@@ -52,13 +52,14 @@
     justify-content: center;
     gap: 30px;
     margin-right: 80px;
-    
+
     // Переносим цвет на ссылки, так как списки обычно не красят напрямую
     &-link {
       color: $secondary-text-color;
       transition: color 0.3s ease;
-      
-      &:hover, &:focus {
+
+      &:hover,
+      &:focus {
         color: $accent-text-color;
       }
     }
@@ -69,7 +70,8 @@
       border-radius: 10px;
       transition: transform 0.3s ease;
 
-      &:hover, &:focus {
+      &:hover,
+      &:focus {
         transform: scale(1.05);
         cursor: pointer;
       }
@@ -92,8 +94,8 @@
     }
 
     &:active {
-      transform: translateY(6px); 
-      box-shadow: 0 0px 0 $accent-background-color-active; 
+      transform: translateY(6px);
+      box-shadow: 0 0px 0 $accent-background-color-active;
     }
   }
 }
