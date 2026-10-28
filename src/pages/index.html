@@ -237,8 +237,24 @@
               </ul>
               <div class="section-route__points-cnt">
                 <p class="section-route__text-points">Промежуточные точки</p>
-                <ul></ul>
-                <button class="section-route__btn-points">+ Добавить</button>
+                <ul
+                  id="intermediateList"
+                  class="section-route__points-list"
+                ></ul>
+                <input
+                  id="intermediateAddress"
+                  class="section-route__input"
+                  type="text"
+                  placeholder="Город или адрес остановки"
+                />
+
+                <button
+                  id="addIntermediateBtn"
+                  class="section-route__btn-points"
+                  type="button"
+                >
+                  + Добавить
+                </button>
               </div>
             </div>
             <div>
@@ -279,7 +295,7 @@
                     <span
                       id="weatherTemp"
                       class="section-weather__data-indication"
-                      >0</span
+                      >0 °C</span
                     ><span>Переменная облачность</span>
                   </p>
                   <img id="weatherImage" alt="" />
@@ -288,15 +304,15 @@
                 <ul class="section-weather__data-news-list">
                   <li class="section-weather__data-item">
                     <p class="section-weather__data-item-text">Ощущается</p>
-                    <span id="sensationsTemp">0</span>
+                    <span id="sensationsTemp">0 °C</span>
                   </li>
                   <li class="section-weather__data-item">
                     <p class="section-weather__data-item-text">Ветер</p>
-                    <span id="sensationsWind">0</span>
+                    <span id="sensationsWind">0 km/h</span>
                   </li>
                   <li class="section-weather__data-item">
                     <p class="section-weather__data-item-text">Влажность</p>
-                    <span id="sensationsHumidity">0</span>
+                    <span id="sensationsHumidity">0 %</span>
                   </li>
                 </ul>
               </div>
@@ -337,7 +353,7 @@
                       <span
                         class="section-trip-summary__distance-duration-span"
                         id="distanceRoute"
-                        >0 Km</span
+                        >0 km</span
                       >
                     </p>
                   </li>
@@ -368,7 +384,7 @@
                       Разница температур<span
                         class="section-trip-summary__difference-span"
                         id="differenceSpan"
-                        >0°</span
+                        >0 °C</span
                       >
                     </p>
                   </div>
@@ -436,5 +452,16 @@
         </div>
       </div>
     </footer>
+    <div class="modalNotification" id="modalWindow">
+      <p class="modalNotification__title" id="modalTitle"></p>
+      <div
+        class="modalNotification__container"
+        data-status=""
+        id="modalContainer"
+      >
+        <p class="modalNotification__message" id="modalMessage"></p>
+        <p id="modalTimeMessage">Модальное окно закроется через 3 секунды</p>
+      </div>
+    </div>
   </body>
 </html>

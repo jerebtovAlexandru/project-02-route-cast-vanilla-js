@@ -1,54 +1,58 @@
-// ПЕРВАЯ ЧАСТЬ
-
-export function summaryRoute(idE, start, end) {
-  const startOfRoute = start;
-  const endOfRoute = end;
+export function summaryRoute(idE, arrayOfPoints = []) {
+  const array = arrayOfPoints;
   const elementContainer = idE;
 
-  if (
-    startOfRoute === null ||
-    endOfRoute === null ||
-    elementContainer === null
-  ) {
+  if (array === null || array.length === 0 || elementContainer === null) {
     return console.log("ошибка в tripSummery");
   }
 
   const line = `
       <li class="section-trip-summary__route-list-item">
         <span class="section-trip-summary__route-list-marker"></span>
-        <span class="section-trip-summary__route-list-city">${startOfRoute}</span>
+        <span class="section-trip-summary__route-list-city">${array[0]}</span>
         <span class="section-trip-summary__route-list-line"></span>
         <span class="section-trip-summary__route-list-meta">СТАРТ</span>
       </li>
       <li class="section-trip-summary__route-list-item">
         <span class="section-trip-summary__route-list-marker"></span>
-        <span class="section-trip-summary__route-list-city">${endOfRoute}</span>
+        <span class="section-trip-summary__route-list-city">${array[array.length - 1]}</span>
         <span class="section-trip-summary__route-list-line"></span>
         <span class="section-trip-summary__route-list-meta">ФИНИШ</span>
       </li>
     `;
 
   elementContainer.innerHTML = line;
+  if (array.length <= 2) return;
+  const SLine = array
+    .slice(1, -1)
+    .map((city) => {
+      return `<li class="section-trip-summary__route-list-item">
+        <span class="section-trip-summary__route-list-marker"></span>
+        <span class="section-trip-summary__route-list-city">${city}</span>
+        <span class="section-trip-summary__route-list-line"></span>
+        <span class="section-trip-summary__route-list-meta">Остановка</span>
+      </li>`;
+    })
+    .join("");
+
+  const freshLiList = elementContainer.querySelectorAll(
+    ".section-trip-summary__route-list-item",
+  );
+  let penultimateLi = freshLiList[freshLiList.length - 2];
+
+  penultimateLi.insertAdjacentHTML("afterend", SLine);
 }
 
-//ВТОРАЯ ЧАСТЬ
 export async function weatherСomparison(
   weatherDataBegin,
   weatherDataEnd,
   idE,
   startN,
   endN,
-  tempDifference,
 ) {
   const startOfRoute = startN;
   const endOfRoute = endN;
   const elementContainer = idE;
-
-  //const {
-  //  main: { temp, feels_like: feelsLike, humidity },
-  //  wind: { speed: windSpeed },
-  //  weather: [{ description, icon }],
-  //} = weatherData;
 
   const line = `
                     <li>

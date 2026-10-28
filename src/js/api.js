@@ -10,11 +10,6 @@ export async function fetchCoordinates(addressString) {
       },
     });
 
-    if (!response.ok)
-      throw new Error(
-        `Данное название не существует! Ошибка:${response.status}`,
-      );
-
     const data = await response.json();
 
     if (data && data.length > 0) {
@@ -31,7 +26,50 @@ export async function fetchCoordinates(addressString) {
       return null;
     }
   } catch (error) {
-    console.error(" произошла техническая ошибка при поиске:", error);
-    return null;
+    console.error(" Произошла техническая ошибка при поиске:", error);
+    return "error";
   }
+}
+
+
+
+
+export async function fetchRoute(
+  startCoords,
+  endCoords,
+  apiKey,
+  intermediateCoords = [],
+) {
+  const coordinates = [startCoords, ...intermediateCoords, endCoords].map(
+    ([lat, lon]) => [lon, lat]
+  );
+
+  const response = await fetch(
+    "https://api.openrouteservice.org/v2/directions/driving-car/geojson",
+    {
+      method: "POST",
+      headers: {
+        Authorization: apiKey,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        coordinates,
+        preference: "fastest",
+      }),
+    },
+  );
+
+  if (!response.ok) {
+    const details = await response.text();
+    throw new Error(`Ошибка маршрута ${response.status}: ${details}`);
+  }
+
+  const data = await response.json();
+  const route = data.features[0];
+
+  return {
+    geometry: route.geometry,
+    distance: route.properties.summary.distance,
+    duration: route.properties.summary.duration,
+  };
 }

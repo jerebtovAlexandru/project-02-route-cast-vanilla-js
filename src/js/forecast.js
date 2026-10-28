@@ -1,8 +1,8 @@
 export async function fetchForecast(fetchCoordinatesCallback, city) {
   const API_KEY = "7a3cab6021234f75b3c61751262709";
   const searchedCity = await fetchCoordinatesCallback(city);
+
   if (!searchedCity || searchedCity.length < 2) {
-    alert("Город не найден!");
     return null;
   }
 
@@ -10,25 +10,21 @@ export async function fetchForecast(fetchCoordinatesCallback, city) {
   const url = `https://api.weatherapi.com/v1/forecast.json?key=${API_KEY}&q=${lat},${lon}&days=5&lang=ru&aqi=no&alerts=no`;
   try {
     const response = await fetch(url);
-    if (!response.ok) {
-      throw new Error(`Ошибка сервера: ${response.status}`);
-    }
     const data = await response.json();
-    //console.log(data);
+
     return data;
   } catch (error) {
-    alert("Произошла ошибка, попробуйте позже!");
-    return null;
+    return "error";
   }
-  ``;
 }
 
 export function getOptions(data) {
   if (data === null || data === undefined) {
-    return;
+    return null;
   }
   const forecastDay = data.forecast.forecastday;
   const result = [];
+
   for (let i = 0; i < forecastDay.length; i++) {
     const day = forecastDay[i];
     result.push({
@@ -45,24 +41,13 @@ export function getOptions(data) {
   return result;
 }
 
-//    return {
-//      date: forecastDay.date, // "2026-09-28"
-//      tempMax: forecastDay.day.maxtemp_c, // 25.4
-//      tempMin: forecastDay.day.mintemp_c, // 15.8
-//      tempAvg: forecastDay.day.avgtemp_c, // 19.9
-//      windMaxKmh: forecastDay.day.maxwind_kph, // 15.5
-//      humidity: forecastDay.day.avghumidity, // 49
-//      status: forecastDay.day.condition.text, // "Пасмурно"
-//      icon: forecastDay.day.condition.icon, // "//cdn.weatherapi.com/..."
-//    };
-
 export function renderCard(data, parent, city) {
   parent.innerHTML = "";
   if ((city = "")) {
     parent.innerHTML = "";
   }
 
-  if (!data || data.length === 0) return;
+  if (!data || data.length === 0) return null;
 
   let markup = data
     .map((day) => {
@@ -94,20 +79,4 @@ export function renderCard(data, parent, city) {
     .join("");
 
   parent.innerHTML += markup;
-
-  //  `<li class="section-weather__prediction-item">
-  //                    <img
-  //                    class="section-weather__prediction-img"
-  //                    src="../assets/images/weather-2-svgrepo-com.svg"
-  //                    alt=""
-  //                    height="64px"
-  //                    width="64px"
-  //                    />
-  //                    <p class="section-weather__prediction-text-style" >${}</p>
-  //                    <h4 class="section-weather__prediction-text-style">${}</h4>
-  //                    <p class="section-weather__prediction-text-style">${}</p>
-  //                    <p class="section-weather__prediction-text-style">${}</p>
-  //                </li>`;
-
-  // parent.innerHTML += markup;
 }
