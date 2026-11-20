@@ -1,11 +1,11 @@
+
 import L from "leaflet";
 import { map } from "./map.js";
 import { fetchRoute } from "./api.js";
 
-const API_KEY =
-  "eyJvcmciOiI1YjNjZTM1OTc4NTExMTAwMDFjZjYyNDgiLCJpZCI6IjZhNzhlNjAxYzBhNDRjNjg4OTA2YmM2NTE1ZGUzMWY5IiwiaCI6Im11cm11cjY0In0=";
+const API_KEY = "YOUR_REPLACEMENT_KEY";
 
-export const routeState = {
+const routeState = {
   startCoords: null,
   endCoords: null,
   intermediateCoords: [],
@@ -14,6 +14,14 @@ export const routeState = {
 const routeLayers = L.layerGroup().addTo(map);
 
 let requestId = 0;
+
+function removeIntermediatePoint(point) {
+  const index = routeState.intermediateCoords.indexOf(point);
+
+  if (index !== -1) {
+    routeState.intermediateCoords.splice(index, 1);
+  }
+}
 
 export function resetRoute(onResetCallback) {
   requestId++;
@@ -24,12 +32,20 @@ export function resetRoute(onResetCallback) {
 
   routeLayers.clearLayers();
 
-  if (onResetCallback) {
-    onResetCallback();
-  }
+  onResetCallback?.();
 }
 
-export async function renderRouteLogic(onRouteFoundCallback, onResetCallback) {
+export function setRoutePoints(start, end) {
+  requestId++;
+
+  routeState.startCoords = start;
+  routeState.endCoords = end;
+}
+
+export async function renderRouteLogic(
+  onRouteFoundCallback,
+  onResetCallback,
+) {
   const { startCoords, endCoords } = routeState;
   const intermediateCoords = [...routeState.intermediateCoords];
 
@@ -40,8 +56,10 @@ export async function renderRouteLogic(onRouteFoundCallback, onResetCallback) {
 
   const currentRequestId = ++requestId;
 
+  let route;
+
   try {
-    const route = await fetchRoute(
+    route = await fetchRoute(
       startCoords,
       endCoords,
       API_KEY,
@@ -50,7 +68,7 @@ export async function renderRouteLogic(onRouteFoundCallback, onResetCallback) {
 
     if (currentRequestId !== requestId) return;
 
-    routeLayers.clearLayers();
+    const newRouteLayers = L.layerGroup();
 
     L.geoJSON(route.geometry, {
       style: {
@@ -58,7 +76,7 @@ export async function renderRouteLogic(onRouteFoundCallback, onResetCallback) {
         opacity: 0.15,
         weight: 10,
       },
-    }).addTo(routeLayers);
+    }).addTo(newRouteLayers);
 
     const routeLine = L.geoJSON(route.geometry, {
       style: {
@@ -66,66 +84,78 @@ export async function renderRouteLogic(onRouteFoundCallback, onResetCallback) {
         opacity: 0.8,
         weight: 5,
       },
-    }).addTo(routeLayers);
+    }).addTo(newRouteLayers);
 
-    L.marker(startCoords).bindPopup("Начало маршрута").addTo(routeLayers);
+    L.marker(startCoords)
+      .bindPopup("Начало маршрута")
+      .addTo(newRouteLayers);
 
-    L.marker(endCoords).bindPopup("Конец маршрута").addTo(routeLayers);
+    L.marker(endCoords)
+      .bindPopup("Конец маршрута")
+      .addTo(newRouteLayers);
 
     intermediateCoords.forEach((coords, index) => {
       L.marker(coords)
         .bindPopup(`Остановка ${index + 1}`)
-        .addTo(routeLayers);
+        .addTo(newRouteLayers);
     });
 
     map.fitBounds(routeLine.getBounds(), {
       padding: [30, 30],
     });
 
-    const distanceKm = (route.distance / 1000).toFixed(1);
-    const hours = Math.floor(route.duration / 3600);
-    const minutes = Math.floor((route.duration % 3600) / 60);
+    routeLayers.clearLayers();
 
-    if (onRouteFoundCallback) {
-      onRouteFoundCallback(distanceKm, hours, minutes);
-    }
-    return true;
+    newRouteLayers.eachLayer((layer) => {
+      routeLayers.addLayer(layer);
+    });
   } catch (error) {
     if (currentRequestId !== requestId) return;
 
-    routeLayers.clearLayers();
-
-
-    console.error("Не удалось построить маршрут:", error);
-    return false;
+    throw error;
   }
+
+  const distanceKm = (route.distance / 1000).toFixed(1);
+  const hours = Math.floor(route.duration / 3600);
+  const minutes = Math.floor((route.duration % 3600) / 60);
+
+  try {
+    onRouteFoundCallback?.(distanceKm, hours, minutes);
+  } catch (error) {
+    console.error("Ошибка обновления информации о маршруте:", error);
+  }
+
+  return true;
 }
-
-
 
 export async function addIntermediatePoint(
   point,
   onRouteFoundCallback,
   onResetCallback,
 ) {
-  if (!routeState.startCoords || !routeState.endCoords) {
+  if (
+    routeState.startCoords === null ||
+    routeState.endCoords === null
+  ) {
     return false;
   }
-
 
   routeState.intermediateCoords.push(point);
 
-  const success = await renderRouteLogic(onRouteFoundCallback, onResetCallback);
+  try {
+    const success = await renderRouteLogic(
+      onRouteFoundCallback,
+      onResetCallback,
+    );
 
-  if (success !== true) {
-    const index = routeState.intermediateCoords.indexOf(point);
-
-    if (index !== -1) {
-      routeState.intermediateCoords.splice(index, 1);
+    if (success !== true) {
+      removeIntermediatePoint(point);
+      return false;
     }
 
-    return false;
+    return true;
+  } catch (error) {
+    removeIntermediatePoint(point);
+    throw error;
   }
-
-  return true;
 }

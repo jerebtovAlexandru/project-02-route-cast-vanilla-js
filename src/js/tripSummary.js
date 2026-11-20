@@ -1,29 +1,30 @@
-export function summaryRoute(idE, arrayOfPoints = []) {
-  const array = arrayOfPoints;
-  const elementContainer = idE;
-
-  if (array === null || array.length === 0 || elementContainer === null) {
-    return console.log("ошибка в tripSummery");
+export function summaryRoute(elementContainer, arrayOfPoints = []) {
+  if (
+    !Array.isArray(arrayOfPoints) ||
+    arrayOfPoints.length < 2 ||
+    !elementContainer
+  ) {
+    return;
   }
 
   const line = `
       <li class="section-trip-summary__route-list-item">
         <span class="section-trip-summary__route-list-marker"></span>
-        <span class="section-trip-summary__route-list-city">${array[0]}</span>
+        <span class="section-trip-summary__route-list-city">${arrayOfPoints[0]}</span>
         <span class="section-trip-summary__route-list-line"></span>
         <span class="section-trip-summary__route-list-meta">СТАРТ</span>
       </li>
       <li class="section-trip-summary__route-list-item">
         <span class="section-trip-summary__route-list-marker"></span>
-        <span class="section-trip-summary__route-list-city">${array[array.length - 1]}</span>
+        <span class="section-trip-summary__route-list-city">${arrayOfPoints[arrayOfPoints.length - 1]}</span>
         <span class="section-trip-summary__route-list-line"></span>
         <span class="section-trip-summary__route-list-meta">ФИНИШ</span>
       </li>
     `;
 
   elementContainer.innerHTML = line;
-  if (array.length <= 2) return;
-  const SLine = array
+  if (arrayOfPoints.length <= 2) return;
+  const SLine = arrayOfPoints
     .slice(1, -1)
     .map((city) => {
       return `<li class="section-trip-summary__route-list-item">
@@ -38,21 +39,29 @@ export function summaryRoute(idE, arrayOfPoints = []) {
   const freshLiList = elementContainer.querySelectorAll(
     ".section-trip-summary__route-list-item",
   );
-  let penultimateLi = freshLiList[freshLiList.length - 2];
+  const penultimateLi = freshLiList[freshLiList.length - 2];
 
   penultimateLi.insertAdjacentHTML("afterend", SLine);
 }
 
-export async function weatherСomparison(
+export function weatherComparison(
   weatherDataBegin,
   weatherDataEnd,
-  idE,
-  startN,
-  endN,
+  elementContainer,
+  startOfRoute,
+  endOfRoute,
 ) {
-  const startOfRoute = startN;
-  const endOfRoute = endN;
-  const elementContainer = idE;
+  if (
+    !weatherDataBegin?.weather?.[0] ||
+    !weatherDataEnd?.weather?.[0] ||
+    !weatherDataBegin?.main ||
+    !weatherDataEnd?.main ||
+    !elementContainer ||
+    !Number.isFinite(weatherDataBegin.main.temp) ||
+    !Number.isFinite(weatherDataEnd.main.temp)
+  ) {
+    return null;
+  }
 
   const line = `
                     <li>
@@ -83,15 +92,30 @@ export async function weatherСomparison(
   return (weatherDataEnd.main.temp - weatherDataBegin.main.temp).toFixed(0);
 }
 
-export function getSmartDressingList(weatherDataBegin, weatherDataEnd, idE) {
-  const elementContainer = idE;
+export function getSmartDressingList(
+  weatherDataBegin,
+  weatherDataEnd,
+  elementContainer,
+) {
+  if (
+    !weatherDataBegin?.main ||
+    !weatherDataEnd?.main ||
+    !weatherDataEnd?.wind ||
+    !Number.isFinite(weatherDataBegin.main.temp) ||
+    !Number.isFinite(weatherDataEnd.main.temp) ||
+    !Number.isFinite(weatherDataEnd.wind.speed) ||
+    !Number.isFinite(weatherDataEnd.main.humidity) ||
+    !elementContainer
+  ) {
+    return;
+  }
 
   const temp = weatherDataEnd.main.temp;
   const wind = weatherDataEnd.wind.speed;
   const humidity = weatherDataEnd.main.humidity;
-  const tempDiff = (
-    weatherDataBegin.main.temp - weatherDataEnd.main.temp
-  ).toFixed(0);
+  const tempDiff = Math.round(
+    weatherDataBegin.main.temp - weatherDataEnd.main.temp,
+  );
 
   let text = "";
   let result = "";
@@ -117,7 +141,7 @@ export function getSmartDressingList(weatherDataBegin, weatherDataEnd, idE) {
   }
 
   if (humidity >= 85) {
-    text += `Влажность высокая — ${humidity}%, возможны осадки, не забудьте зонт или дождевик. `;
+    text += `Влажность высокая — ${humidity}%, воздух может ощущаться сырым. `;
   } else if (humidity >= 70) {
     text += `Влажность повышенная — ${humidity}%, воздух ощущается сырым. `;
   } else if (humidity <= 40) {

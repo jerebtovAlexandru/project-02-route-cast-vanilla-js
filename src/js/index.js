@@ -1,10 +1,12 @@
 //_______________________________________________________________________________________________________________
 
+import * as css from "../styles/main.scss";
+
 import { fetchCoordinates } from "./api.js";
 
 import {
   renderRouteLogic,
-  routeState,
+  setRoutePoints,
   resetRoute,
   addIntermediatePoint,
 } from "./route.js";
@@ -17,7 +19,7 @@ import { fetchForecast, renderCard, getOptions } from "./forecast.js";
 
 import {
   summaryRoute,
-  weatherСomparison,
+  weatherComparison,
   getSmartDressingList,
 } from "./tripSummary.js";
 
@@ -86,7 +88,6 @@ searchInputRef.addEventListener("input", () => {
     forecastWeatherDaysContainerRef.innerHTML = "";
     resetWeatherUi();
     weatherBtnWasActive = false;
-    console.log("oooo");
   }
   return;
 });
@@ -209,9 +210,9 @@ startMapButtonRef.addEventListener("click", async (evt) => {
       modalEl: modalWindowRef,
       modalTimeMessage: modalTimeMessageRef,
     });
-
-    const [coordsBegin, sityNameBegin] = fetchedCoordinatesBegin;
-    const [coordsEnd, sityNameEnd] = fetchedCoordinatesEnd;
+    console.log(fetchedCoordinatesBegin)
+    const {coordsBegin, sityNameBegin} = fetchedCoordinatesBegin;
+    const {coordsEnd, sityNameEnd} = fetchedCoordinatesEnd;
 
     if (nameOftripSummaryRouteList.length <= 0) {
       nameOftripSummaryRouteList.push(sityNameBegin);
@@ -236,8 +237,7 @@ startMapButtonRef.addEventListener("click", async (evt) => {
     const fetchedCoordsEnd = coordsEnd;
 
     if (fetchedCoordsEnd && fetchedCoordsBegin) {
-      routeState.startCoords = fetchedCoordsBegin;
-      routeState.endCoords = fetchedCoordsEnd;
+      setRoutePoints(fetchedCoordsBegin, fetchedCoordsEnd);
 
       await renderRouteLogic(updateRouteUi, resetRouteUi);
       summaryRoute(tripSummaryRouteListRef, nameOftripSummaryRouteList);
@@ -288,7 +288,6 @@ addIntermediateBtnRef.addEventListener("click", async () => {
     );
 
     if (!success) {
-      console.log("sdjfahf");
       return;
     }
 
@@ -307,31 +306,67 @@ addIntermediateBtnRef.addEventListener("click", async () => {
 //_______________________________________________________________________________________________________________
 
 weatherSearchButtonRef.addEventListener("click", async () => {
-  const city = searchInputRef.value.trim();
-  weatherBtnWasActive = true;
+  try {
+    const city = searchInputRef.value.trim();
+    weatherBtnWasActive = true;
 
-  if (!city) {
+    if (!city) {
+      openModal({
+        time: 3000,
+        message: "Пожалуйста проверте поле на заполнение !",
+        status: "warning",
+        titleEl: modalTitleRef,
+        containerEl: modalContainerRef,
+        messageEl: modalMessageRef,
+        modalEl: modalWindowRef,
+        modalTimeMessage: modalTimeMessageRef,
+      });
+      cleanStringFields("section-weather");
+      return;
+    }
+
+    const weatherData = await fetchWeather(fetchCoordinates, city);
+    const data = await fetchForecast(fetchCoordinates, city);
+
     openModal({
       time: 3000,
-      message: "Пожалуйста проверте поле на заполнение !",
-      status: "warning",
+      message: "Идёт построение ваших погодных карточек!",
+      status: "success",
+      title: "Знай погоду до выезда",
       titleEl: modalTitleRef,
       containerEl: modalContainerRef,
       messageEl: modalMessageRef,
       modalEl: modalWindowRef,
       modalTimeMessage: modalTimeMessageRef,
     });
-    cleanStringFields("section-weather");
-    return;
-  }
 
-  const weatherData = await fetchWeather(fetchCoordinates, city);
-  const data = await fetchForecast(fetchCoordinates, city);
+    if (!weatherData) {
+      forecastWeatherDaysContainerRef.innerHTML = "";
+      sensationsTempRef.textContent = "0";
+      sensationsWindRef.textContent = "0";
+      sensationsHumidityRef.textContent = "0";
+      weatherTempRef.textContent = "0";
+      return;
+    }
 
-  if (!weatherData || !data) {
+    await new Promise((resolve) => setTimeout(resolve, 500));
+
+    const response = await getOptions(data);
+    const {
+      main: { temp, feels_like: feelsLike, humidity },
+      wind: { speed: windSpeed },
+    } = weatherData;
+
+    sensationsTempRef.textContent = `${feelsLike} °C`;
+    sensationsWindRef.textContent = `${(windSpeed * 3.6).toFixed(1)} km/h`;
+    sensationsHumidityRef.textContent = `${humidity} %`;
+    weatherTempRef.textContent = `${temp} °C`;
+
+    await renderCard(response, forecastWeatherDaysContainerRef);
+  } catch (err) {
     openModal({
       time: 5000,
-      message: "Введённый вами название города не существуют !",
+      message: "Ошибка !",
       status: "error",
       titleEl: modalTitleRef,
       containerEl: modalContainerRef,
@@ -339,55 +374,8 @@ weatherSearchButtonRef.addEventListener("click", async () => {
       modalEl: modalWindowRef,
       modalTimeMessage: modalTimeMessageRef,
     });
-    cleanStringFields("section-weather");
-    return;
-  } else if (weatherData === "error" || data === "error") {
-    openModal({
-      time: 3000,
-      message: " Произошла техническая ошибка !!!",
-      status: "error",
-      titleEl: modalTitleRef,
-      containerEl: modalContainerRef,
-      messageEl: modalMessageRef,
-      modalEl: modalWindowRef,
-      modalTimeMessage: modalTimeMessageRef,
-    });
-    return;
+
+    console.log("всё заебись");
+    throw new Error("Ошибка!!!", { cause: err });
   }
-
-  openModal({
-    time: 3000,
-    message: "Идёт построение ваших погодных карточек!",
-    status: "success",
-    title: "Знай погоду до выезда",
-    titleEl: modalTitleRef,
-    containerEl: modalContainerRef,
-    messageEl: modalMessageRef,
-    modalEl: modalWindowRef,
-    modalTimeMessage: modalTimeMessageRef,
-  });
-
-  if (!weatherData) {
-    forecastWeatherDaysContainerRef.innerHTML = "";
-    sensationsTempRef.textContent = "0";
-    sensationsWindRef.textContent = "0";
-    sensationsHumidityRef.textContent = "0";
-    weatherTempRef.textContent = "0";
-    return;
-  }
-
-  await new Promise((resolve) => setTimeout(resolve, 500));
-
-  const response = await getOptions(data);
-  const {
-    main: { temp, feels_like: feelsLike, humidity },
-    wind: { speed: windSpeed },
-  } = weatherData;
-
-  sensationsTempRef.textContent = `${feelsLike} °C`;
-  sensationsWindRef.textContent = `${(windSpeed * 3.6).toFixed(1)} km/h`;
-  sensationsHumidityRef.textContent = `${humidity} %`;
-  weatherTempRef.textContent = `${temp} °C`;
-
-  await renderCard(response, forecastWeatherDaysContainerRef, city);
 });

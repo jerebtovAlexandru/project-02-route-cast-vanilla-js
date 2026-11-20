@@ -1,6 +1,5 @@
 import L from "leaflet";
 import "leaflet-routing-machine";
-import * as css from "../styles/main.scss";
 import "leaflet/dist/leaflet.css";
 import "leaflet-routing-machine/dist/leaflet-routing-machine.css";
 import markerIconPng from "leaflet/dist/images/marker-icon.png";

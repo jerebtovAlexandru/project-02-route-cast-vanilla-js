@@ -14,6 +14,9 @@ export function openModal({
   }, time);
   modalEl.classList.add("is-open");
   document.body.classList.add("lock-scroll");
+
+  containerEl.querySelector("svg")?.remove();
+
   switch (status) {
     case "success":
       containerEl.insertAdjacentHTML("afterbegin", successIcon);
@@ -34,11 +37,7 @@ export function openModal({
 function closeModal(modalEl, containerEl) {
   modalEl.classList.remove("is-open");
   document.body.classList.remove("lock-scroll");
-
-  const icon = containerEl.querySelector("svg");
-  if (icon) {
-    icon.remove();
-  }
+containerEl.querySelector("svg")?.remove();
 }
 
 const errorIcon = `
