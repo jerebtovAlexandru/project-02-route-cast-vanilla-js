@@ -1,6 +1,5 @@
 export async function fetchCoordinates(addressString) {
   if (typeof addressString !== "string" || !addressString.trim()) {
-    
     throw new Error("Введите название города");
   }
 
@@ -13,18 +12,39 @@ export async function fetchCoordinates(addressString) {
       "User-Agent": "RouteApp/1.0 (contact: al.social72@gmail.com)",
     },
   });
-
   if (!response.ok) {
     throw new Error(`Ошибка сервера ${response.status}`);
   }
 
   const data = await response.json();
+    console.log(data)
 
-  if (!Array.isArray(data) || data.length === 0) {
+  if (!Array.isArray(data)) {
+    throw new Error("Некорректный ответ сервера");
+  }
+
+  if (data.length === 0) {
     return null;
   }
 
   const firstResult = data[0];
+
+  if (
+    typeof firstResult !== "object" ||
+    firstResult === null ||
+    Array.isArray(firstResult)
+  ) {
+    throw new Error("Некорректный объект места");
+  }
+
+  if (
+    typeof firstResult.lat !== "string" ||
+    typeof firstResult.lon !== "string" ||
+    !firstResult.lat.trim() ||
+    !firstResult.lon.trim()
+  ) {
+    throw new Error("Отсутствуют координаты");
+  }
 
   const lat = Number(firstResult.lat);
   const lon = Number(firstResult.lon);
@@ -33,27 +53,38 @@ export async function fetchCoordinates(addressString) {
     throw new Error("некорректные  координаты");
   }
 
+  if (lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+    throw new Error("Координаты выходят за допустимые границы");
+  }
+
   if (
     typeof firstResult.display_name !== "string" ||
     !firstResult.display_name.trim()
   ) {
     throw new Error("Название города отсутствует");
   }
-  const cityName = firstResult.display_name.split(",")[0].trim();
+  const placeName = firstResult.display_name.split(",")[0].trim();
   return {
     coordinates: [lat, lon],
-    cityName,
+    placeName,
   };
 }
 
-function isValidCoordinates(coords) {
-  if (!Array.isArray(coords) || coords.length !== 2) {
+function isValidCoordinates(coordinates) {
+  if (!Array.isArray(coordinates) || coordinates.length !== 2) {
     return false;
   }
 
-  const [lat, lon] = coords;
+  const [lat, lon] = coordinates;
 
-  return Number.isFinite(lat) && Number.isFinite(lon);
+  return (
+    Number.isFinite(lat) &&
+    Number.isFinite(lon) &&
+    lat >= -90 &&
+    lat <= 90 &&
+    lon >= -180 &&
+    lon <= 180
+  );
 }
 
 export async function fetchRoute(
@@ -82,7 +113,7 @@ export async function fetchRoute(
   );
 
   const response = await fetch(
-    "https://api.openrouteservice.org/v2/directions/driving-car/geojson",
+  "https://api.heigit.org/openrouteservice/v2/directions/driving-car/geojson",
     {
       method: "POST",
       headers: {
@@ -102,23 +133,41 @@ export async function fetchRoute(
   }
 
   const data = await response.json();
-  const route = data?.features?.[0];
-
-  if (!route) {
+  if (!Array.isArray(data?.features) || !data.features[0]) {
     throw new Error("Маршрут отсутствует в ответе сервера");
   }
+
+  const route = data.features[0];
+  const distance = route.properties?.summary?.distance;
+  const duration = route.properties?.summary?.duration;
+  const geometryCoordinates = route.geometry?.coordinates;
+
+  const isGeometryValid =
+    Array.isArray(geometryCoordinates) &&
+    geometryCoordinates.length >= 2 &&
+    geometryCoordinates.every((coords) => {
+      return (
+        Array.isArray(coords) &&
+        coords.length === 2 &&
+        isValidCoordinates([coords[1], coords[0]])
+      );
+    });
+
   if (
     route.geometry?.type !== "LineString" ||
-    !Array.isArray(route.geometry.coordinates) ||
-    route.geometry.coordinates.length < 2 ||
-    !Number.isFinite(route.properties?.summary?.distance) ||
-    !Number.isFinite(route.properties?.summary?.duration)
+    !isGeometryValid ||
+    !Number.isFinite(distance) ||
+    distance <= 0 ||
+    !Number.isFinite(duration) ||
+    duration <= 0
   ) {
     throw new Error("Некорректные данные маршрута");
   }
+
   return {
     geometry: route.geometry,
-    distance: route.properties.summary.distance,
-    duration: route.properties.summary.duration,
+    distance,
+    duration,
   };
 }
+

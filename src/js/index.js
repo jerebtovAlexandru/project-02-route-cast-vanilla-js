@@ -1,6 +1,6 @@
 //_______________________________________________________________________________________________________________
 
-import * as css from "../styles/main.scss";
+import "../styles/main.scss";
 
 import { fetchCoordinates } from "./api.js";
 
@@ -9,6 +9,7 @@ import {
   setRoutePoints,
   resetRoute,
   addIntermediatePoint,
+  hasRoutePoints,
 } from "./route.js";
 
 import "./map.js";
@@ -30,15 +31,13 @@ import { openModal } from "./notification.js";
 const beginRouteRef = document.getElementById("begin");
 const endRouteRef = document.getElementById("end");
 const startMapButtonRef = document.getElementById("startBtn");
-const distanceRouteRefs = document.querySelectorAll("#distanceRoute");
-const distanceTimeRouteRefs = document.querySelectorAll("#distanсeTimeRoute");
+const distanceRouteRefs = document.querySelectorAll(".distanceRoute");
+const distanceTimeRouteRefs = document.querySelectorAll(".distanсeTimeRoute");
 const intermediateAddressRef = document.getElementById("intermediateAddress");
 const addIntermediateBtnRef = document.getElementById("addIntermediateBtn");
-const intermediateListRef = document.getElementById("intermediateList");
 
 const searchInputRef = document.getElementById("searchInput");
 const weatherSearchButtonRef = document.getElementById("weatherSearchButton");
-const weatherResetButtonRef = document.getElementById("weatherResetButton"); //!!!!!!!!!!!!!!!!!!!!!!!!!
 const weatherTempRef = document.getElementById("weatherTemp");
 const sensationsTempRef = document.getElementById("sensationsTemp");
 const sensationsWindRef = document.getElementById("sensationsWind");
@@ -60,35 +59,24 @@ const modalWindowRef = document.getElementById("modalWindow");
 const modalTitleRef = document.getElementById("modalTitle");
 const modalTimeMessageRef = document.getElementById("modalTimeMessage");
 
-const currentLiElements = tripSummaryRouteListRef.querySelectorAll("li");
 let nameOftripSummaryRouteList = [];
 
-let weatherBtnWasActive = false;
-let startMapBtnWasActive = false;
 //_______________________________________________________________________________________________________________
 
 endRouteRef.addEventListener("input", () => {
-  if (startMapBtnWasActive) {
-    handleRouteInput;
-    startMapBtnWasActive = false;
-  }
+  handleRouteInput();
+
   return;
 });
 
 beginRouteRef.addEventListener("input", () => {
-  if (startMapBtnWasActive) {
-    handleRouteInput;
-    startMapBtnWasActive = false;
-  }
+  handleRouteInput();
   return;
 });
 
 searchInputRef.addEventListener("input", () => {
-  if (weatherBtnWasActive) {
-    forecastWeatherDaysContainerRef.innerHTML = "";
-    resetWeatherUi();
-    weatherBtnWasActive = false;
-  }
+  forecastWeatherDaysContainerRef.innerHTML = "";
+  resetWeatherUi();
   return;
 });
 //_______________________________________________________________________________________________________________
@@ -145,103 +133,52 @@ function cleanSectionTripSummery() {
 
 //_______________________________________________________________________________________________________________
 
-startMapButtonRef.addEventListener("click", async (evt) => {
+startMapButtonRef.addEventListener("click", async () => {
   const beginText = beginRouteRef.value.trim();
   const endText = endRouteRef.value.trim();
-  startMapBtnWasActive = true;
 
-  startMapButtonRef.disabled = true;
   try {
-    if (!beginText || !endText) {
-      openModal({
-        time: 3000,
-        message: "Пожалуйста проверте поля на заполнение !",
-        status: "warning",
-        titleEl: modalTitleRef,
-        containerEl: modalContainerRef,
-        messageEl: modalMessageRef,
-        modalEl: modalWindowRef,
-        modalTimeMessage: modalTimeMessageRef,
-      });
-      return;
-    }
-
     const fetchedCoordinatesBegin = await fetchCoordinates(beginText);
     const fetchedCoordinatesEnd = await fetchCoordinates(endText);
 
     if (!fetchedCoordinatesBegin || !fetchedCoordinatesEnd) {
-      openModal({
-        time: 5000,
-        message: "Введённые вами названия городов не существуют !",
-        status: "error",
-        titleEl: modalTitleRef,
-        containerEl: modalContainerRef,
-        messageEl: modalMessageRef,
-        modalEl: modalWindowRef,
-        modalTimeMessage: modalTimeMessageRef,
-      });
       cleanStringFields("section-route");
       return;
-    } else if (
-      fetchedCoordinatesBegin === "error" ||
-      fetchedCoordinatesEnd === "error"
-    ) {
-      openModal({
-        time: 3000,
-        message: " Произошла техническая ошибка !!!",
-        status: "error",
-        titleEl: modalTitleRef,
-        containerEl: modalContainerRef,
-        messageEl: modalMessageRef,
-        modalEl: modalWindowRef,
-        modalTimeMessage: modalTimeMessageRef,
-      });
-      return;
     }
-
-    openModal({
-      time: 3000,
-      message: "Идёт построение  вашего маршрута!",
-      status: "success",
-      title: "Построй свой маршрут",
-      titleEl: modalTitleRef,
-      containerEl: modalContainerRef,
-      messageEl: modalMessageRef,
-      modalEl: modalWindowRef,
-      modalTimeMessage: modalTimeMessageRef,
-    });
-    console.log(fetchedCoordinatesBegin)
-    const {coordsBegin, sityNameBegin} = fetchedCoordinatesBegin;
-    const {coordsEnd, sityNameEnd} = fetchedCoordinatesEnd;
 
     if (nameOftripSummaryRouteList.length <= 0) {
-      nameOftripSummaryRouteList.push(sityNameBegin);
-      nameOftripSummaryRouteList.push(sityNameEnd);
+      nameOftripSummaryRouteList.push(fetchedCoordinatesBegin.placeName);
+      nameOftripSummaryRouteList.push(fetchedCoordinatesEnd.placeName);
     }
 
-    const weatherDataBegin = await fetchWeather(
-      fetchCoordinates,
-      sityNameBegin,
-    );
-    const weatherDataEnd = await fetchWeather(fetchCoordinates, sityNameEnd);
-    const tempDifference = await weatherСomparison(
-      weatherDataBegin,
-      weatherDataEnd,
-      tripSummaryWeatherListRef,
-      sityNameBegin,
-      sityNameEnd,
-    );
-    differenceSpanRef.textContent = `${tempDifference}°`;
-
-    const fetchedCoordsBegin = coordsBegin;
-    const fetchedCoordsEnd = coordsEnd;
+    const fetchedCoordsBegin = fetchedCoordinatesBegin.coordinates;
+    const fetchedCoordsEnd = fetchedCoordinatesEnd.coordinates;
 
     if (fetchedCoordsEnd && fetchedCoordsBegin) {
-      setRoutePoints(fetchedCoordsBegin, fetchedCoordsEnd);
+      await setRoutePoints(fetchedCoordsBegin, fetchedCoordsEnd);
 
       await renderRouteLogic(updateRouteUi, resetRouteUi);
       summaryRoute(tripSummaryRouteListRef, nameOftripSummaryRouteList);
     }
+
+    const weatherDataBegin = await fetchWeather(
+      fetchCoordinates,
+      fetchedCoordinatesBegin.placeName,
+    );
+    const weatherDataEnd = await fetchWeather(
+      fetchCoordinates,
+      fetchedCoordinatesEnd.placeName,
+    );
+    const tempDifference = await weatherComparison(
+      weatherDataBegin,
+      weatherDataEnd,
+      tripSummaryWeatherListRef,
+      fetchedCoordinatesBegin.placeName,
+      fetchedCoordinatesEnd.placeName,
+    );
+
+    console.log(tempDifference)
+    differenceSpanRef.textContent = `${tempDifference}°`;
 
     await getSmartDressingList(
       weatherDataBegin,
@@ -250,39 +187,22 @@ startMapButtonRef.addEventListener("click", async (evt) => {
     );
   } catch (error) {
     console.error("Ошибка при нахождении маршрута :", error);
-  } finally {
-    startMapButtonRef.disabled = false;
   }
 });
 
 addIntermediateBtnRef.addEventListener("click", async () => {
   const address = intermediateAddressRef.value.trim();
 
-  if (!address || !routeState.startCoords || !routeState.endCoords) {
+  if (!address || !hasRoutePoints()) {
     return;
   }
-
-  addIntermediateBtnRef.disabled = true;
 
   try {
     const result = await fetchCoordinates(address);
 
-    if (result === null || result === "error") {
-      openModal({
-        time: 3000,
-        message: "Промежуточный город не найден!",
-        status: "error",
-        titleEl: modalTitleRef,
-        containerEl: modalContainerRef,
-        messageEl: modalMessageRef,
-        modalEl: modalWindowRef,
-        modalTimeMessage: modalTimeMessageRef,
-      });
-      return;
-    }
-    const [coords, cityName] = result;
+    const { coordinates, placeName } = result;
     const success = await addIntermediatePoint(
-      coords,
+      coordinates,
       updateRouteUi,
       resetRouteUi,
     );
@@ -291,15 +211,12 @@ addIntermediateBtnRef.addEventListener("click", async () => {
       return;
     }
 
-    nameOftripSummaryRouteList.splice(-1, 0, cityName);
-
+    nameOftripSummaryRouteList.splice(-1, 0, placeName);
     await summaryRoute(tripSummaryRouteListRef, nameOftripSummaryRouteList);
 
     intermediateAddressRef.value = "";
   } catch (error) {
     console.error("Ошибка при добавлении промежуточной точки:", error);
-  } finally {
-    addIntermediateBtnRef.disabled = false;
   }
 });
 
@@ -308,37 +225,9 @@ addIntermediateBtnRef.addEventListener("click", async () => {
 weatherSearchButtonRef.addEventListener("click", async () => {
   try {
     const city = searchInputRef.value.trim();
-    weatherBtnWasActive = true;
-
-    if (!city) {
-      openModal({
-        time: 3000,
-        message: "Пожалуйста проверте поле на заполнение !",
-        status: "warning",
-        titleEl: modalTitleRef,
-        containerEl: modalContainerRef,
-        messageEl: modalMessageRef,
-        modalEl: modalWindowRef,
-        modalTimeMessage: modalTimeMessageRef,
-      });
-      cleanStringFields("section-weather");
-      return;
-    }
 
     const weatherData = await fetchWeather(fetchCoordinates, city);
     const data = await fetchForecast(fetchCoordinates, city);
-
-    openModal({
-      time: 3000,
-      message: "Идёт построение ваших погодных карточек!",
-      status: "success",
-      title: "Знай погоду до выезда",
-      titleEl: modalTitleRef,
-      containerEl: modalContainerRef,
-      messageEl: modalMessageRef,
-      modalEl: modalWindowRef,
-      modalTimeMessage: modalTimeMessageRef,
-    });
 
     if (!weatherData) {
       forecastWeatherDaysContainerRef.innerHTML = "";
@@ -364,18 +253,6 @@ weatherSearchButtonRef.addEventListener("click", async () => {
 
     await renderCard(response, forecastWeatherDaysContainerRef);
   } catch (err) {
-    openModal({
-      time: 5000,
-      message: "Ошибка !",
-      status: "error",
-      titleEl: modalTitleRef,
-      containerEl: modalContainerRef,
-      messageEl: modalMessageRef,
-      modalEl: modalWindowRef,
-      modalTimeMessage: modalTimeMessageRef,
-    });
-
-    console.log("всё заебись");
     throw new Error("Ошибка!!!", { cause: err });
   }
 });

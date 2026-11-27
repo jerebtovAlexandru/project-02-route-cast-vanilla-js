@@ -89,7 +89,7 @@ export function weatherComparison(
                   `;
   elementContainer.innerHTML = line;
 
-  return (weatherDataEnd.main.temp - weatherDataBegin.main.temp).toFixed(0);
+  return (weatherDataEnd.main.temp - weatherDataBegin.main.temp).toFixed(1);
 }
 
 export function getSmartDressingList(

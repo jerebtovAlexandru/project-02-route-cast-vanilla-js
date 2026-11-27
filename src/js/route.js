@@ -1,15 +1,19 @@
-
 import L from "leaflet";
 import { map } from "./map.js";
 import { fetchRoute } from "./api.js";
 
-const API_KEY = "YOUR_REPLACEMENT_KEY";
+const API_KEY =
+  "eyJvcmciOiI1YjNjZTM1OTc4NTExMTAwMDFjZjYyNDgiLCJpZCI6IjZhNzhlNjAxYzBhNDRjNjg4OTA2YmM2NTE1ZGUzMWY5IiwiaCI6Im11cm11cjY0In0=";
 
 const routeState = {
   startCoords: null,
   endCoords: null,
   intermediateCoords: [],
 };
+
+export function hasRoutePoints() {
+  return routeState.startCoords !== null && routeState.endCoords !== null;
+}
 
 const routeLayers = L.layerGroup().addTo(map);
 
@@ -40,12 +44,10 @@ export function setRoutePoints(start, end) {
 
   routeState.startCoords = start;
   routeState.endCoords = end;
+  routeState.intermediateCoords = [];
 }
 
-export async function renderRouteLogic(
-  onRouteFoundCallback,
-  onResetCallback,
-) {
+export async function renderRouteLogic(onRouteFoundCallback, onResetCallback) {
   const { startCoords, endCoords } = routeState;
   const intermediateCoords = [...routeState.intermediateCoords];
 
@@ -86,13 +88,9 @@ export async function renderRouteLogic(
       },
     }).addTo(newRouteLayers);
 
-    L.marker(startCoords)
-      .bindPopup("Начало маршрута")
-      .addTo(newRouteLayers);
+    L.marker(startCoords).bindPopup("Начало маршрута").addTo(newRouteLayers);
 
-    L.marker(endCoords)
-      .bindPopup("Конец маршрута")
-      .addTo(newRouteLayers);
+    L.marker(endCoords).bindPopup("Конец маршрута").addTo(newRouteLayers);
 
     intermediateCoords.forEach((coords, index) => {
       L.marker(coords)
@@ -133,10 +131,7 @@ export async function addIntermediatePoint(
   onRouteFoundCallback,
   onResetCallback,
 ) {
-  if (
-    routeState.startCoords === null ||
-    routeState.endCoords === null
-  ) {
+  if (routeState.startCoords === null || routeState.endCoords === null) {
     return false;
   }
 
