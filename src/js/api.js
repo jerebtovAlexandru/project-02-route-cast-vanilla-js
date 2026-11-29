@@ -4,7 +4,6 @@ export async function fetchCoordinates(addressString) {
   }
 
   const encodedAddress = encodeURIComponent(addressString.trim());
-
   const url = `https://nominatim.openstreetmap.org/search?q=${encodedAddress}&format=json&limit=1&accept-language=ru`;
 
   const response = await fetch(url, {
@@ -12,12 +11,12 @@ export async function fetchCoordinates(addressString) {
       "User-Agent": "RouteApp/1.0 (contact: al.social72@gmail.com)",
     },
   });
+
   if (!response.ok) {
     throw new Error(`Ошибка сервера ${response.status}`);
   }
 
   const data = await response.json();
-    console.log(data)
 
   if (!Array.isArray(data)) {
     throw new Error("Некорректный ответ сервера");
@@ -25,6 +24,7 @@ export async function fetchCoordinates(addressString) {
 
   if (data.length === 0) {
     return null;
+    
   }
 
   const firstResult = data[0];
@@ -48,6 +48,7 @@ export async function fetchCoordinates(addressString) {
 
   const lat = Number(firstResult.lat);
   const lon = Number(firstResult.lon);
+  const displayName = firstResult.display_name;
 
   if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
     throw new Error("некорректные  координаты");
@@ -57,20 +58,17 @@ export async function fetchCoordinates(addressString) {
     throw new Error("Координаты выходят за допустимые границы");
   }
 
-  if (
-    typeof firstResult.display_name !== "string" ||
-    !firstResult.display_name.trim()
-  ) {
+  if (typeof displayName !== "string" || !displayName.trim()) {
     throw new Error("Название города отсутствует");
   }
-  const placeName = firstResult.display_name.split(",")[0].trim();
+  const placeName = displayName.split(",")[0].trim();
   return {
     coordinates: [lat, lon],
     placeName,
   };
 }
 
-function isValidCoordinates(coordinates) {
+ export function isValidCoordinates(coordinates) {
   if (!Array.isArray(coordinates) || coordinates.length !== 2) {
     return false;
   }
@@ -113,7 +111,7 @@ export async function fetchRoute(
   );
 
   const response = await fetch(
-  "https://api.heigit.org/openrouteservice/v2/directions/driving-car/geojson",
+    "https://api.heigit.org/openrouteservice/v2/directions/driving-car/geojson",
     {
       method: "POST",
       headers: {
@@ -170,4 +168,3 @@ export async function fetchRoute(
     duration,
   };
 }
-

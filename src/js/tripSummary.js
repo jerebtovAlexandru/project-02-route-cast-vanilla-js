@@ -1,47 +1,121 @@
+function isRecord(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isNonEmptyString(value) {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+function createRouteItem(city, label) {
+  const item = document.createElement("li");
+  item.classList.add("section-trip-summary__route-list-item");
+
+  const marker = document.createElement("span");
+  marker.classList.add("section-trip-summary__route-list-marker");
+
+  const cityName = document.createElement("span");
+  cityName.classList.add("section-trip-summary__route-list-city");
+  cityName.textContent = city;
+
+  const line = document.createElement("span");
+  line.classList.add("section-trip-summary__route-list-line");
+
+  const meta = document.createElement("span");
+  meta.classList.add("section-trip-summary__route-list-meta");
+  meta.textContent = label;
+
+  item.append(marker, cityName, line, meta);
+
+  return item;
+}
+
 export function summaryRoute(elementContainer, arrayOfPoints = []) {
-  if (
-    !Array.isArray(arrayOfPoints) ||
-    arrayOfPoints.length < 2 ||
-    !elementContainer
-  ) {
+  if (!(elementContainer instanceof HTMLElement)) {
+    throw new Error("Некорректный контейнер маршрута");
+  }
+
+  if (!Array.isArray(arrayOfPoints)) {
+    throw new Error("Некорректный список точек маршрута");
+  }
+
+  if (arrayOfPoints.length < 2) {
+    elementContainer.replaceChildren();
     return;
   }
 
-  const line = `
-      <li class="section-trip-summary__route-list-item">
-        <span class="section-trip-summary__route-list-marker"></span>
-        <span class="section-trip-summary__route-list-city">${arrayOfPoints[0]}</span>
-        <span class="section-trip-summary__route-list-line"></span>
-        <span class="section-trip-summary__route-list-meta">СТАРТ</span>
-      </li>
-      <li class="section-trip-summary__route-list-item">
-        <span class="section-trip-summary__route-list-marker"></span>
-        <span class="section-trip-summary__route-list-city">${arrayOfPoints[arrayOfPoints.length - 1]}</span>
-        <span class="section-trip-summary__route-list-line"></span>
-        <span class="section-trip-summary__route-list-meta">ФИНИШ</span>
-      </li>
-    `;
+  if (!arrayOfPoints.every(isNonEmptyString)) {
+    throw new Error("Некорректные названия точек маршрута");
+  }
 
-  elementContainer.innerHTML = line;
-  if (arrayOfPoints.length <= 2) return;
-  const SLine = arrayOfPoints
-    .slice(1, -1)
-    .map((city) => {
-      return `<li class="section-trip-summary__route-list-item">
-        <span class="section-trip-summary__route-list-marker"></span>
-        <span class="section-trip-summary__route-list-city">${city}</span>
-        <span class="section-trip-summary__route-list-line"></span>
-        <span class="section-trip-summary__route-list-meta">Остановка</span>
-      </li>`;
-    })
-    .join("");
+  const fragment = document.createDocumentFragment();
 
-  const freshLiList = elementContainer.querySelectorAll(
-    ".section-trip-summary__route-list-item",
+  arrayOfPoints.forEach((city, index) => {
+    let label = "Остановка";
+
+    if (index === 0) {
+      label = "СТАРТ";
+    } else if (index === arrayOfPoints.length - 1) {
+      label = "ФИНИШ";
+    }
+
+    fragment.append(createRouteItem(city, label));
+  });
+
+  elementContainer.replaceChildren(fragment);
+}
+
+function createWeatherItem(label, city, weatherData) {
+  const item = document.createElement("li");
+
+  const routePoint = document.createElement("div");
+  routePoint.classList.add("section-trip-summary__div-route-point");
+
+  const pointLabel = document.createElement("p");
+  pointLabel.classList.add("section-trip-summary__route-point-text");
+  pointLabel.textContent = label;
+
+  const cityName = document.createElement("p");
+  cityName.classList.add("section-trip-summary__route-point-text");
+  cityName.textContent = city;
+
+  const description = document.createElement("p");
+  description.classList.add("section-trip-summary__route-point-text");
+  description.textContent = weatherData.weather[0].description;
+
+  routePoint.append(pointLabel, cityName, description);
+
+  const imageContainer = document.createElement("div");
+  imageContainer.classList.add("section-trip-summary__route-point-image");
+
+  const image = document.createElement("img");
+  image.classList.add("section-trip-summary__route-point-image");
+  image.alt = "Иконка соответствующая погоде";
+  image.width = 50;
+  image.src = `https://openweathermap.org/img/wn/${weatherData.weather[0].icon}@2x.png`;
+
+  const temperature = document.createElement("p");
+  temperature.classList.add("section-trip-summary__route-point-temp");
+  temperature.textContent = `${weatherData.main.temp}°`;
+
+  imageContainer.append(image, temperature);
+  item.append(routePoint, imageContainer);
+
+  return item;
+}
+
+function isValidWeatherComparison(data) {
+  const condition = data?.weather?.[0];
+
+  return (
+    isRecord(data) &&
+    isRecord(data.main) &&
+    Number.isFinite(data.main.temp) &&
+    Array.isArray(data.weather) &&
+    isRecord(condition) &&
+    isNonEmptyString(condition.description) &&
+    typeof condition.icon === "string" &&
+    /^\d{2}[dn]$/.test(condition.icon)
   );
-  const penultimateLi = freshLiList[freshLiList.length - 2];
-
-  penultimateLi.insertAdjacentHTML("afterend", SLine);
 }
 
 export function weatherComparison(
@@ -51,43 +125,28 @@ export function weatherComparison(
   startOfRoute,
   endOfRoute,
 ) {
+  if (!(elementContainer instanceof HTMLElement)) {
+    throw new Error("Некорректный контейнер сравнения погоды");
+  }
+
   if (
-    !weatherDataBegin?.weather?.[0] ||
-    !weatherDataEnd?.weather?.[0] ||
-    !weatherDataBegin?.main ||
-    !weatherDataEnd?.main ||
-    !elementContainer ||
-    !Number.isFinite(weatherDataBegin.main.temp) ||
-    !Number.isFinite(weatherDataEnd.main.temp)
+    !isValidWeatherComparison(weatherDataBegin) ||
+    !isValidWeatherComparison(weatherDataEnd) ||
+    !isNonEmptyString(startOfRoute) ||
+    !isNonEmptyString(endOfRoute)
   ) {
+    elementContainer.replaceChildren();
     return null;
   }
 
-  const line = `
-                    <li>
-                      <div class="section-trip-summary__div-route-point">
-                        <p class="section-trip-summary__route-point-text">Старт</p>
-                        <p class="section-trip-summary__route-point-text">${startOfRoute}</p>
-                        <p class="section-trip-summary__route-point-text">${weatherDataBegin.weather[0].description}</p>
-                      </div>
-                      <div class="section-trip-summary__route-point-image">
-                        <img class="section-trip-summary__route-point-image" alt="иконка соответствующая погоде" width='50'  src="https://openweathermap.org/img/wn/${weatherDataBegin.weather[0].icon}@2x.png"/>
-                        <p class="section-trip-summary__route-point-temp">${weatherDataBegin.main.temp}°</p>
-                      </div>
-                    </li>
-                    <li>
-                      <div class="section-trip-summary__div-route-point">
-                        <p class="section-trip-summary__route-point-text">Финиш</p>
-                        <p class="section-trip-summary__route-point-text">${endOfRoute}</p>
-                        <p class="section-trip-summary__route-point-text">${weatherDataEnd.weather[0].description}</p>
-                      </div>
-                      <div class="section-trip-summary__route-point-image">
-                        <img class="section-trip-summary__route-point-image" alt="иконка соответствующая погоде" width='50' src="https://openweathermap.org/img/wn/${weatherDataEnd.weather[0].icon}@2x.png"/>
-                        <p class="section-trip-summary__route-point-temp">${weatherDataEnd.main.temp}°</p>
-                      </div>
-                    </li>
-                  `;
-  elementContainer.innerHTML = line;
+  const fragment = document.createDocumentFragment();
+
+  fragment.append(
+    createWeatherItem("Старт", startOfRoute, weatherDataBegin),
+    createWeatherItem("Финиш", endOfRoute, weatherDataEnd),
+  );
+
+  elementContainer.replaceChildren(fragment);
 
   return (weatherDataEnd.main.temp - weatherDataBegin.main.temp).toFixed(1);
 }
@@ -97,25 +156,37 @@ export function getSmartDressingList(
   weatherDataEnd,
   elementContainer,
 ) {
-  if (
-    !weatherDataBegin?.main ||
-    !weatherDataEnd?.main ||
-    !weatherDataEnd?.wind ||
-    !Number.isFinite(weatherDataBegin.main.temp) ||
-    !Number.isFinite(weatherDataEnd.main.temp) ||
-    !Number.isFinite(weatherDataEnd.wind.speed) ||
-    !Number.isFinite(weatherDataEnd.main.humidity) ||
-    !elementContainer
-  ) {
-    return;
+  if (!(elementContainer instanceof HTMLElement)) {
+    throw new Error("Некорректный контейнер рекомендаций");
   }
 
-  const temp = weatherDataEnd.main.temp;
-  const wind = weatherDataEnd.wind.speed;
-  const humidity = weatherDataEnd.main.humidity;
-  const tempDiff = Math.round(
-    weatherDataBegin.main.temp - weatherDataEnd.main.temp,
-  );
+  const beginTemp = weatherDataBegin?.main?.temp;
+  const temp = weatherDataEnd?.main?.temp;
+  const wind = weatherDataEnd?.wind?.speed;
+  const humidity = weatherDataEnd?.main?.humidity;
+
+  if (
+    !isRecord(weatherDataBegin?.main) ||
+    !isRecord(weatherDataEnd?.main) ||
+    !isRecord(weatherDataEnd?.wind) ||
+    !Number.isFinite(beginTemp) ||
+    !Number.isFinite(temp) ||
+    !Number.isFinite(wind) ||
+    wind < 0 ||
+    !Number.isFinite(humidity) ||
+    humidity < 0 ||
+    humidity > 100
+  ) {
+    elementContainer.replaceChildren();
+
+    elementContainer
+      .closest(".section-trip-summary__dressing-card")
+      ?.classList.add("section-trip-summary__dressing-card--hidden");
+
+    return null;
+  }
+
+  const tempDiff = Math.round(beginTemp - temp);
 
   let text = "";
   let result = "";
@@ -151,18 +222,30 @@ export function getSmartDressingList(
   }
 
   if (temp < 10 && wind >= 10 && humidity >= 80) {
-    result = `Одевайтесь по-зимнему — тепло, непромокаемо и с защитой от ветра.`;
+    result =
+      "Одевайтесь по-зимнему — тепло, непромокаемо и с защитой от ветра.";
   } else if (temp < 15 && (wind >= 10 || humidity >= 80)) {
-    result = `Лучше одеться теплее и взять с собой что-то от дождя.`;
+    result = "Лучше одеться теплее и взять с собой что-то от дождя.";
   } else {
-    result = `Погода располагает к поездке, особых мер предосторожности не требуется.`;
+    result =
+      "Погода располагает к поездке, особых мер предосторожности не требуется.";
   }
 
-  elementContainer.innerHTML = `
-    <span class="section-trip-summary__dressing-main">${text}</span>
-    <span class="section-trip-summary__dressing-result">${result}</span>
-  `;
+  const fragment = document.createDocumentFragment();
+
+  const mainText = document.createElement("span");
+  mainText.classList.add("section-trip-summary__dressing-main");
+  mainText.textContent = text;
+
+  const resultText = document.createElement("span");
+  resultText.classList.add("section-trip-summary__dressing-result");
+  resultText.textContent = result;
+
+  fragment.append(mainText, resultText);
+  elementContainer.replaceChildren(fragment);
+
   elementContainer
     .closest(".section-trip-summary__dressing-card")
     ?.classList.remove("section-trip-summary__dressing-card--hidden");
 }
+  const API_KEY = "20c363a59638c7723627a7b55afb3374";

@@ -1,6 +1,6 @@
 import L from "leaflet";
 import { map } from "./map.js";
-import { fetchRoute } from "./api.js";
+import { fetchRoute, isValidCoordinates } from "./api.js";
 
 const API_KEY =
   "eyJvcmciOiI1YjNjZTM1OTc4NTExMTAwMDFjZjYyNDgiLCJpZCI6IjZhNzhlNjAxYzBhNDRjNjg4OTA2YmM2NTE1ZGUzMWY5IiwiaCI6Im11cm11cjY0In0=";
@@ -11,13 +11,18 @@ const routeState = {
   intermediateCoords: [],
 };
 
-export function hasRoutePoints() {
-  return routeState.startCoords !== null && routeState.endCoords !== null;
-}
-
 const routeLayers = L.layerGroup().addTo(map);
 
 let requestId = 0;
+let routeRevision = 0;
+let isAddingIntermediatePoint = false;
+
+export function hasRoutePoints() {
+  return (
+    isValidCoordinates(routeState.startCoords) &&
+    isValidCoordinates(routeState.endCoords)
+  );
+}
 
 function removeIntermediatePoint(point) {
   const index = routeState.intermediateCoords.indexOf(point);
@@ -29,6 +34,7 @@ function removeIntermediatePoint(point) {
 
 export function resetRoute(onResetCallback) {
   requestId++;
+  routeRevision++;
 
   routeState.startCoords = null;
   routeState.endCoords = null;
@@ -40,21 +46,32 @@ export function resetRoute(onResetCallback) {
 }
 
 export function setRoutePoints(start, end) {
-  requestId++;
+  if (!isValidCoordinates(start) || !isValidCoordinates(end)) {
+    throw new Error("Некорректные координаты маршрута");
+  }
 
-  routeState.startCoords = start;
-  routeState.endCoords = end;
+  requestId++;
+  routeRevision++;
+
+  routeState.startCoords = [...start];
+  routeState.endCoords = [...end];
   routeState.intermediateCoords = [];
+
+  routeLayers.clearLayers();
 }
 
 export async function renderRouteLogic(onRouteFoundCallback, onResetCallback) {
-  const { startCoords, endCoords } = routeState;
-  const intermediateCoords = [...routeState.intermediateCoords];
-
-  if (startCoords === null || endCoords === null) {
+  if (!hasRoutePoints()) {
     resetRoute(onResetCallback);
-    return;
+    return false;
   }
+
+  const startCoords = [...routeState.startCoords];
+  const endCoords = [...routeState.endCoords];
+
+  const intermediateCoords = routeState.intermediateCoords.map((coords) => [
+    ...coords,
+  ]);
 
   const currentRequestId = ++requestId;
 
@@ -67,51 +84,55 @@ export async function renderRouteLogic(onRouteFoundCallback, onResetCallback) {
       API_KEY,
       intermediateCoords,
     );
-
-    if (currentRequestId !== requestId) return;
-
-    const newRouteLayers = L.layerGroup();
-
-    L.geoJSON(route.geometry, {
-      style: {
-        color: "black",
-        opacity: 0.15,
-        weight: 10,
-      },
-    }).addTo(newRouteLayers);
-
-    const routeLine = L.geoJSON(route.geometry, {
-      style: {
-        color: "#FF0000",
-        opacity: 0.8,
-        weight: 5,
-      },
-    }).addTo(newRouteLayers);
-
-    L.marker(startCoords).bindPopup("Начало маршрута").addTo(newRouteLayers);
-
-    L.marker(endCoords).bindPopup("Конец маршрута").addTo(newRouteLayers);
-
-    intermediateCoords.forEach((coords, index) => {
-      L.marker(coords)
-        .bindPopup(`Остановка ${index + 1}`)
-        .addTo(newRouteLayers);
-    });
-
-    map.fitBounds(routeLine.getBounds(), {
-      padding: [30, 30],
-    });
-
-    routeLayers.clearLayers();
-
-    newRouteLayers.eachLayer((layer) => {
-      routeLayers.addLayer(layer);
-    });
   } catch (error) {
-    if (currentRequestId !== requestId) return;
+    if (currentRequestId !== requestId) {
+      return false;
+    }
 
     throw error;
   }
+
+  if (currentRequestId !== requestId) {
+    return false;
+  }
+
+  const newRouteLayers = L.layerGroup();
+
+  L.geoJSON(route.geometry, {
+    style: {
+      color: "black",
+      opacity: 0.15,
+      weight: 10,
+    },
+  }).addTo(newRouteLayers);
+
+  const routeLine = L.geoJSON(route.geometry, {
+    style: {
+      color: "#FF0000",
+      opacity: 0.8,
+      weight: 5,
+    },
+  }).addTo(newRouteLayers);
+
+  L.marker(startCoords).bindPopup("Начало маршрута").addTo(newRouteLayers);
+
+  L.marker(endCoords).bindPopup("Конец маршрута").addTo(newRouteLayers);
+
+  intermediateCoords.forEach((coords, index) => {
+    L.marker(coords)
+      .bindPopup(`Остановка ${index + 1}`)
+      .addTo(newRouteLayers);
+  });
+
+  routeLayers.clearLayers();
+
+  newRouteLayers.eachLayer((layer) => {
+    routeLayers.addLayer(layer);
+  });
+
+  map.fitBounds(routeLine.getBounds(), {
+    padding: [30, 30],
+  });
 
   const distanceKm = (route.distance / 1000).toFixed(1);
   const hours = Math.floor(route.duration / 3600);
@@ -120,7 +141,7 @@ export async function renderRouteLogic(onRouteFoundCallback, onResetCallback) {
   try {
     onRouteFoundCallback?.(distanceKm, hours, minutes);
   } catch (error) {
-    console.error("Ошибка обновления информации о маршруте:", error);
+    console.error("Ошибка обновления информации о маршруте:");
   }
 
   return true;
@@ -131,11 +152,24 @@ export async function addIntermediatePoint(
   onRouteFoundCallback,
   onResetCallback,
 ) {
-  if (routeState.startCoords === null || routeState.endCoords === null) {
+  if (!hasRoutePoints()) {
     return false;
   }
 
-  routeState.intermediateCoords.push(point);
+  if (!isValidCoordinates(point)) {
+    throw new Error("Некорректные координаты остановки");
+  }
+
+  if (isAddingIntermediatePoint) {
+    return false;
+  }
+
+  isAddingIntermediatePoint = true;
+
+  const currentRouteRevision = routeRevision;
+  const pointToAdd = [...point];
+
+  routeState.intermediateCoords.push(pointToAdd);
 
   try {
     const success = await renderRouteLogic(
@@ -143,14 +177,23 @@ export async function addIntermediatePoint(
       onResetCallback,
     );
 
+    if (currentRouteRevision !== routeRevision) {
+      return false;
+    }
+
     if (success !== true) {
-      removeIntermediatePoint(point);
+      removeIntermediatePoint(pointToAdd);
       return false;
     }
 
     return true;
   } catch (error) {
-    removeIntermediatePoint(point);
-    throw error;
+    if (currentRouteRevision === routeRevision) {
+      removeIntermediatePoint(pointToAdd);
+    }
+
+    throw  new Error ('Некорректное название точки');
+  } finally {
+    isAddingIntermediatePoint = false;
   }
 }

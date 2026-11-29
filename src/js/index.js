@@ -24,7 +24,7 @@ import {
   getSmartDressingList,
 } from "./tripSummary.js";
 
-import { openModal } from "./notification.js";
+import { showError } from "./notification.js";
 
 //_______________________________________________________________________________________________________________
 
@@ -52,12 +52,6 @@ const tripSummaryWeatherListRef = document.getElementById(
 );
 const dressingListRef = document.getElementById("dressingList");
 const differenceSpanRef = document.getElementById("differenceSpan");
-
-const modalMessageRef = document.getElementById("modalMessage");
-const modalContainerRef = document.getElementById("modalContainer");
-const modalWindowRef = document.getElementById("modalWindow");
-const modalTitleRef = document.getElementById("modalTitle");
-const modalTimeMessageRef = document.getElementById("modalTimeMessage");
 
 let nameOftripSummaryRouteList = [];
 
@@ -177,7 +171,7 @@ startMapButtonRef.addEventListener("click", async () => {
       fetchedCoordinatesEnd.placeName,
     );
 
-    console.log(tempDifference)
+
     differenceSpanRef.textContent = `${tempDifference}°`;
 
     await getSmartDressingList(
@@ -187,6 +181,7 @@ startMapButtonRef.addEventListener("click", async () => {
     );
   } catch (error) {
     console.error("Ошибка при нахождении маршрута :", error);
+    showError(error);
   }
 });
 
@@ -199,6 +194,10 @@ addIntermediateBtnRef.addEventListener("click", async () => {
 
   try {
     const result = await fetchCoordinates(address);
+
+    if (result === null) {
+      throw new Error ('Некорректное название точки ')
+    }
 
     const { coordinates, placeName } = result;
     const success = await addIntermediatePoint(
@@ -217,6 +216,7 @@ addIntermediateBtnRef.addEventListener("click", async () => {
     intermediateAddressRef.value = "";
   } catch (error) {
     console.error("Ошибка при добавлении промежуточной точки:", error);
+    showError(error);
   }
 });
 
@@ -252,7 +252,8 @@ weatherSearchButtonRef.addEventListener("click", async () => {
     weatherTempRef.textContent = `${temp} °C`;
 
     await renderCard(response, forecastWeatherDaysContainerRef);
-  } catch (err) {
-    throw new Error("Ошибка!!!", { cause: err });
+  } catch (error) {
+    console.error("Ошибка!!!");
+    showError(error);
   }
 });

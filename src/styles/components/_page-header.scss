@@ -1,6 +1,6 @@
 @use "~@/styles/utils/variables" as *;
 .page-header {
-  // Главный контейнер шапки
+  
   &__container {
     display: flex;
     justify-content: space-between;
@@ -9,7 +9,7 @@
     width: 100%;
     z-index: 2000;
 
-    // Позиционирование
+    
     position: fixed;
     top: 0;
     left: 0;
@@ -18,12 +18,12 @@
     padding-top: 20px;
     padding-bottom: 17px;
 
-    // Эффекты и рамки (исправлена опечатка в переменной background)
+    
     backdrop-filter: blur(5px);
     border: 2px solid $secondary-background-color;
   }
 
-  // Блок логотипа
+  
   &__logo {
     display: flex;
     justify-content: space-between;
@@ -39,21 +39,21 @@
     }
   }
 
-  // Элемент навигации
+  
   &__nav {
     display: flex;
     justify-content: space-between;
     align-items: center;
   }
 
-  // Навигационное меню (список ссылок)
+  
   &__menu {
     display: flex;
     justify-content: center;
     gap: 30px;
     margin-right: 80px;
 
-    // Переносим цвет на ссылки, так как списки обычно не красят напрямую
+    
     &-link {
       color: $secondary-text-color;
       transition: color 0.3s ease;
@@ -78,7 +78,7 @@
     }
   }
 
-  // Кнопка навигации "Старт"
+  
   &__nav-btn {
     font-weight: bold;
     padding: 5px 10px;

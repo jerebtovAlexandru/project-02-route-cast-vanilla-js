@@ -45,6 +45,7 @@
   },
   "dependencies": {
     "leaflet": "^1.9.4",
-    "leaflet-routing-machine": "^3.2.12"
+    "leaflet-routing-machine": "^3.2.12",
+    "sweetalert2": "^11.26.26"
   }
 }

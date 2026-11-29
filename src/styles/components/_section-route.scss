@@ -17,6 +17,7 @@
 
   &__blocks-cnt {
     display: flex;
+    gap: 5px;
 
     > div:last-child {
       display: flex;
