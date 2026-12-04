@@ -2,7 +2,13 @@
 
 import "../styles/main.scss";
 
+import "./map.js";
+
 import { fetchCoordinates } from "./api.js";
+
+import { fetchWeather } from "./weather.js";
+
+import { fetchForecast, renderCard, getOptions } from "./forecast.js";
 
 import {
   renderRouteLogic,
@@ -12,20 +18,18 @@ import {
   hasRoutePoints,
 } from "./route.js";
 
-import "./map.js";
-
-import { fetchWeather } from "./weather.js";
-
-import { fetchForecast, renderCard, getOptions } from "./forecast.js";
-
 import {
   summaryRoute,
   weatherComparison,
   getSmartDressingList,
 } from "./tripSummary.js";
 
-import { showError } from "./notification.js";
-
+import {
+  showError,
+  showLoading,
+  showSuccess,
+  closeNotification,
+} from "./notification.js";
 //_______________________________________________________________________________________________________________
 
 const beginRouteRef = document.getElementById("begin");
@@ -57,16 +61,9 @@ let nameOftripSummaryRouteList = [];
 
 //_______________________________________________________________________________________________________________
 
-endRouteRef.addEventListener("input", () => {
-  handleRouteInput();
+endRouteRef.addEventListener("input", handleRouteInput);
 
-  return;
-});
-
-beginRouteRef.addEventListener("input", () => {
-  handleRouteInput();
-  return;
-});
+beginRouteRef.addEventListener("input", handleRouteInput);
 
 searchInputRef.addEventListener("input", () => {
   forecastWeatherDaysContainerRef.innerHTML = "";
@@ -77,7 +74,7 @@ searchInputRef.addEventListener("input", () => {
 
 function handleRouteInput() {
   resetRoute(resetRouteUi);
-  cleanSectionTripSummery();
+  cleanSectionTripSummary();
   nameOftripSummaryRouteList = [];
 }
 
@@ -106,23 +103,23 @@ function updateRouteUi(distanceKm, hours, minutes) {
   });
 }
 
-function cleanStringFields(CASE) {
-  if (CASE === "section-route") {
-    beginRouteRef.value = "";
-    endRouteRef.value = "";
-  } else if (CASE === "section-weather") {
-    searchInputRef.value = "";
-  }
+function clearRouteInputs() {
+  beginRouteRef.value = "";
+  endRouteRef.value = "";
 }
 
-function cleanSectionTripSummery() {
-  tripSummaryRouteListRef.innerHTML = "";
-  tripSummaryWeatherListRef.innerHTML = "";
-  dressingListRef.innerHTML = "";
+function clearWeatherInput() {
+  searchInputRef.value = "";
+}
+
+function cleanSectionTripSummary() {
+  tripSummaryRouteListRef.replaceChildren();
+  tripSummaryWeatherListRef.replaceChildren();
+  dressingListRef.replaceChildren();
   dressingListRef
     .closest(".section-trip-summary__dressing-card")
     ?.classList.add("section-trip-summary__dressing-card--hidden");
-  differenceSpanRef.innerHTML = "0 °C";
+  differenceSpanRef.textContent = "0 °C";
 }
 
 //_______________________________________________________________________________________________________________
@@ -130,40 +127,61 @@ function cleanSectionTripSummery() {
 startMapButtonRef.addEventListener("click", async () => {
   const beginText = beginRouteRef.value.trim();
   const endText = endRouteRef.value.trim();
-
+  let fetchedCoordinatesBegin;
+  let fetchedCoordinatesEnd;
   try {
-    const fetchedCoordinatesBegin = await fetchCoordinates(beginText);
-    const fetchedCoordinatesEnd = await fetchCoordinates(endText);
+    showLoading("Построение маршрута", "Ищем города и строим маршрут...");
 
-    if (!fetchedCoordinatesBegin || !fetchedCoordinatesEnd) {
-      cleanStringFields("section-route");
-      return;
+    fetchedCoordinatesBegin = await fetchCoordinates(beginText);
+    fetchedCoordinatesEnd = await fetchCoordinates(endText);
+
+    if (fetchedCoordinatesBegin === null) {
+      throw new Error("Начальный город не найден");
     }
 
-    if (nameOftripSummaryRouteList.length <= 0) {
-      nameOftripSummaryRouteList.push(fetchedCoordinatesBegin.placeName);
-      nameOftripSummaryRouteList.push(fetchedCoordinatesEnd.placeName);
+    if (fetchedCoordinatesEnd === null) {
+      throw new Error("Конечный город не найден");
     }
 
     const fetchedCoordsBegin = fetchedCoordinatesBegin.coordinates;
     const fetchedCoordsEnd = fetchedCoordinatesEnd.coordinates;
 
-    if (fetchedCoordsEnd && fetchedCoordsBegin) {
-      await setRoutePoints(fetchedCoordsBegin, fetchedCoordsEnd);
+    setRoutePoints(fetchedCoordsBegin, fetchedCoordsEnd);
 
-      await renderRouteLogic(updateRouteUi, resetRouteUi);
-      summaryRoute(tripSummaryRouteListRef, nameOftripSummaryRouteList);
+    const routeSuccess = await renderRouteLogic(updateRouteUi, resetRouteUi);
+
+    if (!routeSuccess) {
+      closeNotification();
+      return;
     }
 
+    nameOftripSummaryRouteList = [
+      fetchedCoordinatesBegin.placeName,
+      fetchedCoordinatesEnd.placeName,
+    ];
+
+    summaryRoute(tripSummaryRouteListRef, nameOftripSummaryRouteList);
+  } catch (error) {
+    console.error("Ошибка построения маршрута:", error);
+    showError(error);
+    return;
+  }
+
+  try {
+    const getBeginCoordinates = async () => fetchedCoordinatesBegin;
+    const getEndCoordinates = async () => fetchedCoordinatesEnd;
+
     const weatherDataBegin = await fetchWeather(
-      fetchCoordinates,
+      getBeginCoordinates,
       fetchedCoordinatesBegin.placeName,
     );
+
     const weatherDataEnd = await fetchWeather(
-      fetchCoordinates,
+      getEndCoordinates,
       fetchedCoordinatesEnd.placeName,
     );
-    const tempDifference = await weatherComparison(
+
+    const tempDifference = weatherComparison(
       weatherDataBegin,
       weatherDataEnd,
       tripSummaryWeatherListRef,
@@ -171,17 +189,14 @@ startMapButtonRef.addEventListener("click", async () => {
       fetchedCoordinatesEnd.placeName,
     );
 
-
     differenceSpanRef.textContent = `${tempDifference}°`;
 
-    await getSmartDressingList(
-      weatherDataBegin,
-      weatherDataEnd,
-      dressingListRef,
-    );
+    getSmartDressingList(weatherDataBegin, weatherDataEnd, dressingListRef);
+
+    showSuccess("Маршрут построен", "Маршрут и погодная информация готовы");
   } catch (error) {
-    console.error("Ошибка при нахождении маршрута :", error);
-    showError(error);
+    console.error("Ошибка получения погоды:", error);
+    showError(error, "Маршрут построен, но возникла ошибка погоды");
   }
 });
 
@@ -193,10 +208,11 @@ addIntermediateBtnRef.addEventListener("click", async () => {
   }
 
   try {
+    showLoading("Добавление точки", "Обновляем маршрут...");
     const result = await fetchCoordinates(address);
 
     if (result === null) {
-      throw new Error ('Некорректное название точки ')
+      throw new Error("Некорректное название точки ");
     }
 
     const { coordinates, placeName } = result;
@@ -207,13 +223,15 @@ addIntermediateBtnRef.addEventListener("click", async () => {
     );
 
     if (!success) {
+      closeNotification();
       return;
     }
-
     nameOftripSummaryRouteList.splice(-1, 0, placeName);
-    await summaryRoute(tripSummaryRouteListRef, nameOftripSummaryRouteList);
+    summaryRoute(tripSummaryRouteListRef, nameOftripSummaryRouteList);
 
     intermediateAddressRef.value = "";
+
+    showSuccess("Точка добавлена", "Маршрут успешно обновлён");
   } catch (error) {
     console.error("Ошибка при добавлении промежуточной точки:", error);
     showError(error);
@@ -224,23 +242,23 @@ addIntermediateBtnRef.addEventListener("click", async () => {
 
 weatherSearchButtonRef.addEventListener("click", async () => {
   try {
+    showLoading("Поиск погоды", "Получаем прогноз...");
     const city = searchInputRef.value.trim();
 
-    const weatherData = await fetchWeather(fetchCoordinates, city);
-    const data = await fetchForecast(fetchCoordinates, city);
+    const searchedCity = await fetchCoordinates(city);
 
-    if (!weatherData) {
-      forecastWeatherDaysContainerRef.innerHTML = "";
-      sensationsTempRef.textContent = "0";
-      sensationsWindRef.textContent = "0";
-      sensationsHumidityRef.textContent = "0";
-      weatherTempRef.textContent = "0";
-      return;
+    if (searchedCity === null) {
+      resetWeatherUi();
+      forecastWeatherDaysContainerRef.replaceChildren();
+      throw new Error("Город не найден");
     }
 
-    await new Promise((resolve) => setTimeout(resolve, 500));
+    const getSearchedCity = () => searchedCity;
 
-    const response = await getOptions(data);
+    const weatherData = await fetchWeather(getSearchedCity, city);
+    const data = await fetchForecast(getSearchedCity, city);
+
+    const response = getOptions(data);
     const {
       main: { temp, feels_like: feelsLike, humidity },
       wind: { speed: windSpeed },
@@ -251,9 +269,11 @@ weatherSearchButtonRef.addEventListener("click", async () => {
     sensationsHumidityRef.textContent = `${humidity} %`;
     weatherTempRef.textContent = `${temp} °C`;
 
-    await renderCard(response, forecastWeatherDaysContainerRef);
+    renderCard(response, forecastWeatherDaysContainerRef);
+
+    showSuccess("Погода загружена", "Данные успешно обновлены");
   } catch (error) {
-    console.error("Ошибка!!!");
-    showError(error);
+    console.error("Ошибка при получении погоды:", error);
+    showError(error, "Не удалось получить погоду");
   }
 });
