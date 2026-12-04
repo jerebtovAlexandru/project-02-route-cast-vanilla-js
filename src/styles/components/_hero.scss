@@ -9,7 +9,6 @@
   background-size: cover;
   background-position: center center;
   background-repeat: no-repeat;
-  min-height: 700px;
 
   border-top: 2px solid $secondary-background-color;
   border-bottom: 2px solid $secondary-background-color;
@@ -24,8 +23,9 @@
     justify-content: center;
     flex-direction: column;
     gap: 20px;
-    min-height: 700px;
-    width: 100%;
+    max-height: 700px;
+    min-width: 100%;
+    padding: 25px 5px;
   }
 
   &__title > span {
@@ -51,16 +51,32 @@
 
     align-items: center;
 
+    @media (max-width: 900px) {
+      text-align: center;
+      font-size: 80px;
+      max-width: 500px;
+    }
+
+    @media (max-width: 600px) {
+      font-size: 40px;
+    }
+
     &-accent--red {
       color: $accent-background-color;
     }
   }
 
   &__subtitle {
-    width: 550px;
+    max-width: 550px;
     color: $secondary-text-color;
     font-size: 20px;
     font-style: italic;
+
+    @media (max-width: 900px) {
+      text-align: center;
+      font-size: 15px;
+      max-width: 500px;
+    }
   }
 
   &__button {
@@ -70,6 +86,12 @@
     background-color: $accent-background-color;
     font-weight: bold;
     transition: transform 0.3s ease;
+
+    @media (max-width: 600px) {
+      padding: 10px 15px;
+      font-size: 12px;
+    }
+
     &:hover,
     &:focus {
       transform: translateY(-5px);
@@ -82,20 +104,43 @@
     }
   }
 
+  &__btn-container {
+    @media (max-width: 600px) {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+  }
+
   &__list {
     display: flex;
+    justify-content: space-between;
     gap: 50px;
+    @media(max-width:900px){
+          gap: 25px;
+        }
+    
     &-item {
       font-size: 15px;
 
       &-text {
         display: flex;
         flex-direction: column;
+        align-items: center;
+        text-align: center;
+        @media(max-width:900px){
+          font-size: 12px;
+        }
       }
       &-accent {
         color: $accent-text-color;
         font-size: 30px;
         font-weight: 900;
+
+         @media(max-width:900px){
+          font-size: 18px;
+        }
       }
     }
   }

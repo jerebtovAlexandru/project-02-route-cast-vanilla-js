@@ -10,7 +10,7 @@
     align-items: flex-start;
     justify-content: center;
     gap: 20px;
-    width: 100%;
+    min-width: 100%;
     padding: 60px 0;
   }
 
@@ -35,7 +35,7 @@
     display: flex;
     flex-direction: row;
     align-items: stretch;
-    width: 100%;
+    min-width: 100%;
     gap: 5px;
   }
 
@@ -49,7 +49,7 @@
   &__div {
     display: flex;
     flex-direction: column;
-    height: 100%;
+    min-height: 100%;
     padding: 20px;
   }
 
@@ -71,7 +71,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 100%;
+      min-width: 100%;
     }
     &-city {
       border: 2px solid $primary-text-color;
@@ -82,7 +82,7 @@
     }
     &-line {
       flex-grow: 1;
-      height: 1px;
+      min-height: 1px;
       border-bottom: 2px dotted $border-color;
 
       margin-right: 8px;
@@ -108,7 +108,7 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
-    width: 100%;
+    min-width: 100%;
     padding: 15px 10px;
     border: 2px solid $border-color-semi-transparent;
     color: $secondary-text-color;
@@ -160,8 +160,8 @@
   }
 
   &__image {
-    width: 40px;
-    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
   }
 
   &__route-point-temp {
@@ -199,7 +199,7 @@
     display: flex;
     flex-direction: column;
     gap: 16px;
-    height: 100%;
+    min-height: 100%;
     padding: 24px 20px;
     background-color: $background-color;
     border: 1px solid $border-color;

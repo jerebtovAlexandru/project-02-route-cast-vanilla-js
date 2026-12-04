@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="ru">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -23,8 +23,9 @@
           />
           <p class="page-header__logo-text">RouteCast</p>
         </div>
+        <button type="button" class="nav-button">Открыть!</button>
 
-        <nav class="page-header__nav">
+        <nav class="page-header__nav" aria-label="Основная навигация">
           <ul class="page-header__menu">
             <li class="page-header__menu-item">
               <a href="#features" class="page-header__menu-link">Возможности</a>
@@ -36,7 +37,7 @@
               <a href="#weather" class="page-header__menu-link">Погода</a>
             </li>
             <li class="page-header__menu-item">
-              <a href="#trip-summery" class="page-header__menu-link">Сводка</a>
+              <a href="#trip-summary" class="page-header__menu-link">Сводка</a>
             </li>
           </ul>
           <a href="#route" class="page-header__nav-btn">Старт</a>
@@ -79,7 +80,7 @@
             </li>
             <li class="section-hero__list-item">
               <p class="section-hero__list-item-text">
-                <span class="section-hero__list-item-accent">5 дней</span
+                <span class="section-hero__list-item-accent">3 дня </span
                 >Прогноз вперёд.
               </p>
             </li>
@@ -129,7 +130,7 @@
                 height="20"
               />
               <h3 class="section-features__item-title">
-                Прогноз на 5 дней вперёд
+                Прогноз на 3 дня вперёд
               </h3>
               <p class="section-features__item-subtitle">
                 Экспресс-поиск погоды в любом городе с автокомплитом.
@@ -170,7 +171,7 @@
                   width="15"
                   height="15"
                 />
-                <p class="section-features__item-cnt-text">Smart AI анализ</p>
+                <p class="section-features__item-cnt-text">Smart анализ</p>
               </div>
             </li>
           </ul>
@@ -186,25 +187,33 @@
               <div class="section-route__cnt-inputs">
                 <ul class="section-route__list-input">
                   <li class="section-route__item-input">
-                    <p class="section-route__item-title-input">Откуда</p>
+                    <label for="begin" class="section-route__item-title-input">
+                      Откуда
+                    </label>
+
                     <input
                       id="begin"
+                      name="begin"
                       class="section-route__input"
                       type="text"
                       placeholder="Город отправления"
                     />
                   </li>
                   <li class="section-route__item-input">
-                    <p class="section-route__item-title-input">Куда</p>
+                    <label for="begin" class="section-route__item-title-input">
+                      Куда
+                    </label>
+
                     <input
                       id="end"
+                      name="end"
                       class="section-route__input"
                       type="text"
                       placeholder="Город назначения"
                     />
                   </li>
                 </ul>
-                <button class="section-route__btn" id="startBtn">
+                <button type="button" class="section-route__btn" id="startBtn">
                   <span
                     ><img
                       alt=""
@@ -234,13 +243,16 @@
                 </li>
               </ul>
               <div class="section-route__points-cnt">
-                <p class="section-route__text-points">Промежуточные точки</p>
-                <ul
-                  id="intermediateList"
-                  class="section-route__points-list"
-                ></ul>
+                <label
+                  for="intermediateAddress"
+                  class="section-route__text-points"
+                >
+                  Промежуточная точка
+                </label>
+
                 <input
                   id="intermediateAddress"
+                  name="intermediateAddress"
                   class="section-route__input"
                   type="text"
                   placeholder="Город или адрес остановки"
@@ -256,7 +268,12 @@
               </div>
             </div>
             <div>
-              <div id="map" class="section-route__map"></div>
+              <div
+                role="region"
+                aria-label="карта мира"
+                id="map"
+                class="section-route__map"
+              ></div>
             </div>
           </div>
         </div>
@@ -269,14 +286,20 @@
           <div class="section-weather__main-div">
             <div class="section-weather__div-data-search">
               <div class="section-weather__div-search">
-                <p class="section-weather__search-title">Поиск города</p>
+                <label for="searchInput" class="section-weather__search-title">
+                  Промежуточная точка
+                </label>
+
                 <input
                   id="searchInput"
+                  name="searchInput"
+                  class="section-weather__search-input"
                   type="text"
                   placeholder="Введите город..."
-                  class="section-weather__search-input"
                 />
+
                 <button
+                  type="button"
                   id="weatherSearchButton"
                   class="section-weather__button"
                 >
@@ -327,7 +350,7 @@
         </div>
       </section>
 
-      <section class="section-trip-summary" id="trip-summery">
+      <section class="section-trip-summary" id="trip-summary">
         <div class="container section-trip-summary__container">
           <p class="section-trip-summary__text">— Сводка поездки</p>
           <h2 class="section-trip-summary__title">Готовься к поездке</h2>
@@ -438,9 +461,20 @@
 
         <div>
           <ul class="page-footer__list">
-            <li><button class="page-footer__btn">Документация</button></li>
-            <li><button class="page-footer__btn">Api</button></li>
-            <li><button class="page-footer__btn">Контакты</button></li>
+            <li>
+              <div class="page-footer__list-div"></div>
+              <button type="button" class="page-footer__btn">
+                Документация
+              </button>
+            </li>
+            <li>
+              <div class="page-footer__list-div"></div>
+              <button type="button" class="page-footer__btn">Api</button>
+            </li>
+            <li>
+              <div class="page-footer__list-div"></div>
+              <button type="button" class="page-footer__btn">Контакты</button>
+            </li>
           </ul>
         </div>
       </div>
