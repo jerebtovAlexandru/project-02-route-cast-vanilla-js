@@ -8,7 +8,9 @@ import markerShadowPng from "leaflet/dist/images/marker-shadow.png";
 
 export const map = L.map("map", {
   center: [47.0104, 28.8439],
-  zoom: 8,
+  zoom: 6,
+  dragging: false,
+  scrollWheelZoom: false,
 });
 
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {}).addTo(
