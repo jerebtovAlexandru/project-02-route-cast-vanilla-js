@@ -1,3 +1,4 @@
+
 @use "~@/styles/utils/variables" as *;
 @use "~@/styles/utils/animations" as *;
 
@@ -10,44 +11,58 @@
     align-items: center;
     justify-content: center;
     gap: 20px;
-    min-height: 900px;
-    min-width: 100%;
-    padding-block: 40px;
+    padding: 25px 10px;
   }
 
   &__blocks-cnt {
     display: flex;
-    gap: 5px;
+    justify-content: center;
+    align-items: stretch;
+    width: 100%;
+    gap: 10px;
+    flex-wrap: wrap;
 
     > div:last-child {
       display: flex;
-      min-width: 500px;
-      flex-shrink: 0;
+      flex: 1 1 450px;
+      min-width: 0;
+      max-width: 600px;
     }
   }
 
   &__cnt-functional {
     display: flex;
+    flex: 1 1 450px;
     flex-direction: column;
     justify-content: space-between;
     gap: 24px;
+    width: 100%;
+    min-width: 0;
+    max-width: 500px;
     padding: 20px;
-    min-width: 500px;
-    min-height: 560px;
-    flex-shrink: 0;
+    border: 2px solid $border-color-semi-transparent;
+  }
+
+  &__map {
+    width: 100%;
+    height: 600px;
     border: 2px solid $border-color-semi-transparent;
   }
 
   &__cnt-inputs {
     display: flex;
     flex-direction: column;
-    min-width: 100%;
+    width: 100%;
     gap: 20px;
   }
 
   &__text {
     align-self: flex-start;
     color: $accent-text-color;
+
+    @media (max-width: 900px) {
+      display: none;
+    }
   }
 
   &__title {
@@ -56,6 +71,16 @@
     letter-spacing: -0.02em;
     font-style: italic;
     font-weight: bold;
+
+    @media (max-width: 900px) {
+      text-align: center;
+      font-size: 60px;
+      max-width: 450px;
+    }
+
+    @media (max-width: 600px) {
+      font-size: 40px;
+    }
   }
 
   &__list-input {
@@ -65,25 +90,26 @@
   }
 
   &__input {
+    width: 100%;
+    min-width: 0;
+    padding: 10px;
     background-color: $background-color;
     border: 2px solid $border-color-semi-transparent;
     outline: none;
-    min-width: 100%;
-    padding: 10px;
     color: $primary-text-color;
     transition: border-color 0.4s ease;
 
-    &:focus {
+    &:focus-visible {
       border-color: $accent-background-color;
     }
   }
 
   &__item-title-input {
+    margin-bottom: 5px;
     color: $accent-text-color;
     font-size: 15px;
     font-style: italic;
     font-weight: bold;
-    margin-bottom: 5px;
   }
 
   &__btn {
@@ -91,10 +117,10 @@
     justify-content: center;
     align-items: center;
     gap: 6px;
-    min-width: 100%;
+    width: 100%;
     min-height: 50px;
-    background-color: $accent-background-color;
     padding: 10px 20px;
+    background-color: $accent-background-color;
     font-size: 20px;
     color: $primary-text-color;
     cursor: pointer;
@@ -117,29 +143,30 @@
   &__list-route {
     display: flex;
     gap: 20px;
-    min-width: 100%;
+    width: 100%;
+    min-width: 0;
   }
 
   &__item-route {
-    border: 2px solid $border-color-semi-transparent;
+    display: flex;
     flex: 1;
+    align-items: center;
     min-width: 0;
     min-height: 80px;
-    display: flex;
-    align-items: center;
     padding: 10px;
+    border: 2px solid $border-color-semi-transparent;
   }
 
   &__text-route {
     display: flex;
     flex-direction: column;
     gap: 4px;
-    font-size: 15px;
     color: $secondary-text-color;
+    font-size: 15px;
 
     &--big {
-      font-size: 25px;
       color: $primary-text-color;
+      font-size: 25px;
       font-weight: bold;
     }
   }
@@ -148,9 +175,10 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
-    border: 2px solid $border-color-semi-transparent;
-    min-width: 100%;
+    width: 100%;
+    min-width: 0;
     padding: 15px 10px;
+    border: 2px solid $border-color-semi-transparent;
   }
 
   &__text-points {
@@ -161,7 +189,7 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    min-width: 100%;
+    width: 100%;
     min-height: 42px;
     padding: 10px 15px;
     background: transparent;
@@ -191,27 +219,50 @@
     }
   }
 
-  &__map {
-    min-width: 100%;
-    min-height: 560px;
-    flex: 1;
-    border: 2px solid $border-color-semi-transparent;
-  }
-
   &__points-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
 
-  &:empty {
-    display: none;
+    &:empty {
+      display: none;
+    }
   }
-}
 
-&__point-item {
-  padding: 8px 10px;
-  border: 1px solid $border-color-semi-transparent;
-  color: $primary-text-color;
-  overflow-wrap: anywhere;
-}
+  &__point-item {
+    padding: 8px 10px;
+    border: 1px solid $border-color-semi-transparent;
+    color: $primary-text-color;
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 900px) {
+    &__blocks-cnt {
+      flex-direction: column;
+      align-items: center;
+
+      > div:last-child {
+        flex: none;
+        width: 100%;
+        max-width: 600px;
+      }
+    }
+
+    &__cnt-functional {
+      flex: none;
+      max-width: 600px;
+    }
+  }
+
+  @media (max-width: 520px) {
+    &__map {
+      height: 500px;
+    }
+  }
+
+  @media (max-width: 420px) {
+    &__map {
+      height: 400px;
+    }
+  }
 }

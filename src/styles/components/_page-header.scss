@@ -1,92 +1,153 @@
 @use "~@/styles/utils/variables" as *;
+
 .page-header {
-  
   &__container {
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 2000;
+
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-left: auto;
-    min-width: 100%;
-    z-index: 2000;
 
-    
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
+    padding: 20px 0 17px;
 
-    padding-top: 20px;
-    padding-bottom: 17px;
-
-    
     backdrop-filter: blur(5px);
     border: 2px solid $secondary-background-color;
   }
 
-  
   &__logo {
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    gap: 10px;
     margin-left: 20px;
-
-    &-img {
-      margin-right: 10px;
-    }
 
     &-text {
       font-size: 20px;
     }
   }
 
-  
+  &__nav-button {
+    display: none;
+
+    @media (max-width: 900px) {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 5px 15px;
+      margin-right: 15px;
+      border-radius: 10px;
+
+      color: $primary-text-color;
+      background-color: $accent-background-color;
+      box-shadow: 0 6px 0 $accent-background-color-active;
+
+      font-weight: bold;
+      cursor: pointer;
+
+      transition:
+        transform 0.1s ease,
+        box-shadow 0.1s ease;
+
+      &:hover {
+        transform: translateY(2px);
+        box-shadow: 0 4px 0 $accent-background-color-active;
+      }
+
+      &:active {
+        transform: translateY(6px);
+        box-shadow: 0 0 0 $accent-background-color-active;
+      }
+    }
+  }
+
   &__nav {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 80px;
+    margin-right: 100px;
+
+    @media (max-width: 900px) {
+      display: none;
+
+      &.is-open {
+        position: absolute;
+        top: 100%;
+        right: 15px;
+
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 30px;
+
+        width: 250px;
+        padding: 15px;
+        margin: 0;
+
+        border-radius: 15px;
+        background-color: $background-color;
+      }
+    }
   }
 
-  
   &__menu {
     display: flex;
     justify-content: center;
     gap: 30px;
-    margin-right: 80px;
 
-    
+    &-item {
+      padding: 5px 10px;
+      border-radius: 10px;
+      background-color: $secondary-background-color;
+      transition: transform 0.3s ease;
+
+      &:hover,
+      &:focus-within {
+        transform: scale(1.05);
+      }
+    }
+
     &-link {
+      display: block;
       color: $secondary-text-color;
       transition: color 0.3s ease;
 
       &:hover,
-      &:focus {
+      &:focus-visible {
         color: $accent-text-color;
+      }
+
+      &:focus-visible {
+        outline: 2px solid $primary-text-color;
+        outline-offset: 4px;
       }
     }
 
-    &-item {
-      background-color: $secondary-background-color;
-      padding: 5px 10px;
-      border-radius: 10px;
-      transition: transform 0.3s ease;
-
-      &:hover,
-      &:focus {
-        transform: scale(1.05);
-        cursor: pointer;
-      }
+    @media (max-width: 900px) {
+      flex-direction: column;
+      align-items: stretch;
+      width: 100%;
+      text-align: center;
     }
   }
 
-  
-  &__nav-btn {
-    font-weight: bold;
+  &__nav-start {
+    display: block;
     padding: 5px 10px;
     border-radius: 10px;
-    margin-right: 50px;
+
     background-color: $accent-background-color;
     box-shadow: 0 6px 0 $accent-background-color-active;
-    transition: all 0.1s ease;
+
+    font-weight: bold;
+
+    transition:
+      transform 0.1s ease,
+      box-shadow 0.1s ease;
 
     &:hover {
       transform: translateY(2px);
@@ -95,7 +156,17 @@
 
     &:active {
       transform: translateY(6px);
-      box-shadow: 0 0px 0 $accent-background-color-active;
+      box-shadow: 0 0 0 $accent-background-color-active;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $primary-text-color;
+      outline-offset: 3px;
+    }
+
+    @media (max-width: 900px) {
+      width: 100%;
+      text-align: center;
     }
   }
 }

@@ -1,18 +1,19 @@
+
 @use "~@/styles/utils/variables" as *;
 @use "~@/styles/utils/animations" as *;
+
 .section-features {
   border-bottom: 2px solid $secondary-background-color;
+
   &__container {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-
     gap: 20px;
-    min-height: 700px;
-    min-width: 100%;
-    padding: 25px 5px;
+    padding: 25px 10px;
   }
+
   &__text {
     align-self: flex-start;
     color: $accent-text-color;
@@ -21,8 +22,8 @@
       display: none;
     }
   }
+
   &__title {
-    display: block;
     font-size: 100px;
     line-height: 1;
     letter-spacing: -0.02em;
@@ -30,48 +31,60 @@
     font-weight: bold;
 
     @media (max-width: 900px) {
-      text-align: center;
-      font-size: 60px;
       max-width: 500px;
+      font-size: 60px;
+      text-align: center;
     }
 
     @media (max-width: 600px) {
       font-size: 40px;
     }
   }
+
   &__list {
     display: flex;
-    align-items: center;
+    align-items: stretch;
+    width: 100%;
     gap: 10px;
 
     @media (max-width: 900px) {
       flex-direction: column;
-      flex-wrap: wrap;
+      align-items: center;
     }
   }
+
   &__item {
     display: flex;
+    flex: 1 1 0;
     flex-direction: column;
     gap: 10px;
-    border: solid 2px $border-color;
-    max-width: 400px;
-    max-height: 300px;
+
+    width: 100%;
+    min-width: 0;
+    max-width: 500px;
+    min-height: 400px;
     padding: 20px;
 
+    border: 2px solid $border-color;
+
     @media (max-width: 900px) {
+      flex: initial;
       max-width: 600px;
-      max-height: 300px;
+      min-height: 200px;
     }
 
-    &:hover,
-    &:focus {
-      background-color: $secondary-background-color;
-      .section-features__item-text,
-      .section-features__item-cnt-text {
-        color: $accent-text-color;
-      }
-      .section-features__item-title {
-        animation: spring-bounce 0.8s ease-in-out forwards;
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background-color: $secondary-background-color;
+
+        .section-features__item-text,
+        .section-features__item-cnt-text {
+          color: $accent-text-color;
+        }
+
+        .section-features__item-title {
+          animation: spring-bounce 0.8s ease-in-out forwards;
+        }
       }
     }
 
@@ -80,6 +93,7 @@
       color: $secondary-text-color;
       transition: color 0.3s linear;
     }
+
     &-title {
       font-size: 25px;
 
@@ -87,26 +101,33 @@
         font-size: 18px;
       }
     }
+
     &-subtitle {
       font-size: 17px;
       color: $secondary-text-color;
 
       @media (max-width: 600px) {
-        font-size: 12px;
+        font-size: 15px;
       }
     }
+
     &-cnt {
       display: flex;
       align-items: center;
+      align-self: flex-start;
       gap: 5px;
+
+      width: fit-content;
+      max-width: 100%;
       margin-top: auto;
-      border: solid 2px $border-color-semi-transparent;
-      min-width: fit-content;
       padding: 5px;
+
+      border: 2px solid $border-color-semi-transparent;
 
       &-text {
         color: $secondary-text-color;
         transition: color 0.3s linear;
+
         @media (max-width: 600px) {
           font-size: 12px;
         }
