@@ -31,6 +31,8 @@ import {
   closeNotification,
 } from "./notification.js";
 //_______________________________________________________________________________________________________________
+const menuButton = document.querySelector(".page-header__nav-button");
+const navigation = document.querySelector(".page-header__nav");
 
 const beginRouteRef = document.getElementById("begin");
 const endRouteRef = document.getElementById("end");
@@ -58,6 +60,17 @@ const dressingListRef = document.getElementById("dressingList");
 const differenceSpanRef = document.getElementById("differenceSpan");
 
 let nameOftripSummaryRouteList = [];
+//_______________________________________________________________________________________________________________
+
+menuButton.addEventListener('click', () => {
+  navigation.classList.toggle('is-open')
+})
+
+navigation.addEventListener('click', (evt) => {
+  if (evt.target.classList.contains('page-header__menu-link') || evt.target.classList.contains('page-header__nav-start')) {
+    navigation.classList.toggle("is-open");
+  }
+})
 
 //_______________________________________________________________________________________________________________
 
