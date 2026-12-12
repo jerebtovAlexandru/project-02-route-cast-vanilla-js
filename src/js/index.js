@@ -59,6 +59,9 @@ const tripSummaryWeatherListRef = document.getElementById(
 const dressingListRef = document.getElementById("dressingList");
 const differenceSpanRef = document.getElementById("differenceSpan");
 
+const footerButton = document.querySelector(".page-footer__project-button")
+const footerList = document.querySelector(".page-footer__list");
+
 let nameOftripSummaryRouteList = [];
 //_______________________________________________________________________________________________________________
 
@@ -71,6 +74,12 @@ navigation.addEventListener('click', (evt) => {
     navigation.classList.toggle("is-open");
   }
 })
+
+footerButton.addEventListener('click', () => {
+  footerList.classList.toggle('is-open')
+})
+
+
 
 //_______________________________________________________________________________________________________________
 
